@@ -306,9 +306,10 @@ require "footer.php";
 
 Ficheiro de arranque para o desafio da @sec-08-desafio. O `header.php` e
 o `footer.php` mantêm-se iguais aos dos capítulos anteriores; o
-`config.php` já estabelece a ligação ao MySQL, faltando criar a base de
-dados e a tabela; o `seed.php` retoma o catálogo `$artigos` de sempre,
-para o migrar, uma única vez, para a tabela; e o `index.php` ainda
+`config.php` já estabelece a ligação à base de dados `contraponto`; o
+`seed.php` liga-se ao MySQL sem indicar a base, que ainda pode não
+existir, para a criar, criar a tabela e migrar para ela, uma única vez,
+o catálogo `$artigos` de sempre; e o `index.php` ainda
 percorre o array em memória, tal como no desafio anterior, faltando
 substituir esse `foreach` por uma consulta à base de dados.
 
@@ -353,7 +354,8 @@ if ($conexao->connect_error) {
 //    artigos através de um prepared statement. Este ficheiro só
 //    precisa de ser executado uma vez.
 
-require "config.php";
+// Liga ao MySQL sem indicar a base de dados, que ainda pode não existir
+$conexao = new mysqli("localhost", "utilizador", "password");
 
 $artigos = array(
     array(
@@ -383,8 +385,8 @@ $artigos = array(
     )
 );
 
-// TODO 1: criar a base de dados contraponto e a tabela artigos, se
-// ainda não existirem
+// TODO 1: criar a base de dados contraponto, se ainda não existir,
+// escolhê-la com select_db() e criar a tabela artigos
 
 
 // TODO 2: percorrer $artigos com foreach, inserindo cada um na tabela

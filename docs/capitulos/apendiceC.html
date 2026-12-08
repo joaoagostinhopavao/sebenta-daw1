@@ -588,7 +588,7 @@ div.csl-indent {
 </section>
 <section id="sec-apC-cap08" class="level2" data-number="C.6">
 <h2 data-number="C.6" class="anchored" data-anchor-id="sec-apC-cap08"><span class="header-section-number">C.6</span> Desafio do Capítulo 8: Migrar o Catálogo para uma Base de Dados</h2>
-<p>Ficheiro de arranque para o desafio da <a href="cap08.html#sec-08-desafio" class="quarto-xref"><span>Secção 8.10</span></a>. O <code>header.php</code> e o <code>footer.php</code> mantêm-se iguais aos dos capítulos anteriores; o <code>config.php</code> já estabelece a ligação ao MySQL, faltando criar a base de dados e a tabela; o <code>seed.php</code> retoma o catálogo <code>$artigos</code> de sempre, para o migrar, uma única vez, para a tabela; e o <code>index.php</code> ainda percorre o array em memória, tal como no desafio anterior, faltando substituir esse <code>foreach</code> por uma consulta à base de dados.</p>
+<p>Ficheiro de arranque para o desafio da <a href="cap08.html#sec-08-desafio" class="quarto-xref"><span>Secção 8.10</span></a>. O <code>header.php</code> e o <code>footer.php</code> mantêm-se iguais aos dos capítulos anteriores; o <code>config.php</code> já estabelece a ligação à base de dados <code>contraponto</code>; o <code>seed.php</code> liga-se ao MySQL sem indicar a base, que ainda pode não existir, para a criar, criar a tabela e migrar para ela, uma única vez, o catálogo <code>$artigos</code> de sempre; e o <code>index.php</code> ainda percorre o array em memória, tal como no desafio anterior, faltando substituir esse <code>foreach</code> por uma consulta à base de dados.</p>
 <div class="sourceCode" id="cb9"><pre class="sourceCode numberSource php number-lines code-with-copy"><code class="sourceCode php"><span id="cb9-1"><a href="#cb9-1"></a><span class="op">&lt;!--</span> <span class="fu">header</span><span class="op">.</span>php <span class="op">-</span>-&gt;</span>
 <span id="cb9-2"><a href="#cb9-2"></a><span class="op">&lt;</span><span class="fu">header</span><span class="op">&gt;</span></span>
 <span id="cb9-3"><a href="#cb9-3"></a>    <span class="op">&lt;</span>h1<span class="op">&gt;</span>Contraponto<span class="op">&lt;/</span>h1<span class="op">&gt;</span></span>
@@ -620,42 +620,43 @@ div.csl-indent {
 <span id="cb12-8"><a href="#cb12-8"></a><span class="co">//    artigos através de um prepared statement. Este ficheiro só</span></span>
 <span id="cb12-9"><a href="#cb12-9"></a><span class="co">//    precisa de ser executado uma vez.</span></span>
 <span id="cb12-10"><a href="#cb12-10"></a></span>
-<span id="cb12-11"><a href="#cb12-11"></a><span class="kw">require</span> <span class="st">"config.php"</span><span class="ot">;</span></span>
-<span id="cb12-12"><a href="#cb12-12"></a></span>
-<span id="cb12-13"><a href="#cb12-13"></a><span class="va">$artigos</span> <span class="op">=</span> <span class="dt">array</span>(</span>
-<span id="cb12-14"><a href="#cb12-14"></a>    <span class="dt">array</span>(</span>
-<span id="cb12-15"><a href="#cb12-15"></a>        <span class="st">"titulo"</span>    =&gt; <span class="st">"Entrevista: o futuro do jornalismo local"</span><span class="ot">,</span></span>
-<span id="cb12-16"><a href="#cb12-16"></a>        <span class="st">"autor"</span>     =&gt; <span class="st">"Rita Ferreira"</span><span class="ot">,</span></span>
-<span id="cb12-17"><a href="#cb12-17"></a>        <span class="st">"categoria"</span> =&gt; <span class="st">"Tecnologia"</span></span>
-<span id="cb12-18"><a href="#cb12-18"></a>    )<span class="ot">,</span></span>
-<span id="cb12-19"><a href="#cb12-19"></a>    <span class="dt">array</span>(</span>
-<span id="cb12-20"><a href="#cb12-20"></a>        <span class="st">"titulo"</span>    =&gt; <span class="st">"Crítica: a nova exposição do museu"</span><span class="ot">,</span></span>
-<span id="cb12-21"><a href="#cb12-21"></a>        <span class="st">"autor"</span>     =&gt; <span class="st">"Marco Antunes"</span><span class="ot">,</span></span>
-<span id="cb12-22"><a href="#cb12-22"></a>        <span class="st">"categoria"</span> =&gt; <span class="st">"Cultura"</span></span>
-<span id="cb12-23"><a href="#cb12-23"></a>    )<span class="ot">,</span></span>
-<span id="cb12-24"><a href="#cb12-24"></a>    <span class="dt">array</span>(</span>
-<span id="cb12-25"><a href="#cb12-25"></a>        <span class="st">"titulo"</span>    =&gt; <span class="st">"Como nasceu a Contraponto"</span><span class="ot">,</span></span>
-<span id="cb12-26"><a href="#cb12-26"></a>        <span class="st">"autor"</span>     =&gt; <span class="st">"Rita Ferreira"</span><span class="ot">,</span></span>
-<span id="cb12-27"><a href="#cb12-27"></a>        <span class="st">"categoria"</span> =&gt; <span class="st">"Cultura"</span></span>
-<span id="cb12-28"><a href="#cb12-28"></a>    )<span class="ot">,</span></span>
-<span id="cb12-29"><a href="#cb12-29"></a>    <span class="dt">array</span>(</span>
-<span id="cb12-30"><a href="#cb12-30"></a>        <span class="st">"titulo"</span>    =&gt; <span class="st">"Roteiro cultural de outubro"</span><span class="ot">,</span></span>
-<span id="cb12-31"><a href="#cb12-31"></a>        <span class="st">"autor"</span>     =&gt; <span class="st">"Marco Antunes"</span><span class="ot">,</span></span>
-<span id="cb12-32"><a href="#cb12-32"></a>        <span class="st">"categoria"</span> =&gt; <span class="st">"Música"</span></span>
-<span id="cb12-33"><a href="#cb12-33"></a>    )<span class="ot">,</span></span>
-<span id="cb12-34"><a href="#cb12-34"></a>    <span class="dt">array</span>(</span>
-<span id="cb12-35"><a href="#cb12-35"></a>        <span class="st">"titulo"</span>    =&gt; <span class="st">"Como a IA está a mudar o jornalismo"</span><span class="ot">,</span></span>
-<span id="cb12-36"><a href="#cb12-36"></a>        <span class="st">"autor"</span>     =&gt; <span class="st">"Rita Ferreira"</span><span class="ot">,</span></span>
-<span id="cb12-37"><a href="#cb12-37"></a>        <span class="st">"categoria"</span> =&gt; <span class="st">"Tecnologia"</span></span>
-<span id="cb12-38"><a href="#cb12-38"></a>    )</span>
-<span id="cb12-39"><a href="#cb12-39"></a>)<span class="ot">;</span></span>
-<span id="cb12-40"><a href="#cb12-40"></a></span>
-<span id="cb12-41"><a href="#cb12-41"></a><span class="co">// </span><span class="al">TODO</span><span class="co"> 1: criar a base de dados contraponto e a tabela artigos, se</span></span>
-<span id="cb12-42"><a href="#cb12-42"></a><span class="co">// ainda não existirem</span></span>
-<span id="cb12-43"><a href="#cb12-43"></a></span>
+<span id="cb12-11"><a href="#cb12-11"></a><span class="co">// Liga ao MySQL sem indicar a base de dados, que ainda pode não existir</span></span>
+<span id="cb12-12"><a href="#cb12-12"></a><span class="va">$conexao</span> <span class="op">=</span> <span class="kw">new</span> <span class="bu">mysqli</span>(<span class="st">"localhost"</span><span class="ot">,</span> <span class="st">"utilizador"</span><span class="ot">,</span> <span class="st">"password"</span>)<span class="ot">;</span></span>
+<span id="cb12-13"><a href="#cb12-13"></a></span>
+<span id="cb12-14"><a href="#cb12-14"></a><span class="va">$artigos</span> <span class="op">=</span> <span class="dt">array</span>(</span>
+<span id="cb12-15"><a href="#cb12-15"></a>    <span class="dt">array</span>(</span>
+<span id="cb12-16"><a href="#cb12-16"></a>        <span class="st">"titulo"</span>    =&gt; <span class="st">"Entrevista: o futuro do jornalismo local"</span><span class="ot">,</span></span>
+<span id="cb12-17"><a href="#cb12-17"></a>        <span class="st">"autor"</span>     =&gt; <span class="st">"Rita Ferreira"</span><span class="ot">,</span></span>
+<span id="cb12-18"><a href="#cb12-18"></a>        <span class="st">"categoria"</span> =&gt; <span class="st">"Tecnologia"</span></span>
+<span id="cb12-19"><a href="#cb12-19"></a>    )<span class="ot">,</span></span>
+<span id="cb12-20"><a href="#cb12-20"></a>    <span class="dt">array</span>(</span>
+<span id="cb12-21"><a href="#cb12-21"></a>        <span class="st">"titulo"</span>    =&gt; <span class="st">"Crítica: a nova exposição do museu"</span><span class="ot">,</span></span>
+<span id="cb12-22"><a href="#cb12-22"></a>        <span class="st">"autor"</span>     =&gt; <span class="st">"Marco Antunes"</span><span class="ot">,</span></span>
+<span id="cb12-23"><a href="#cb12-23"></a>        <span class="st">"categoria"</span> =&gt; <span class="st">"Cultura"</span></span>
+<span id="cb12-24"><a href="#cb12-24"></a>    )<span class="ot">,</span></span>
+<span id="cb12-25"><a href="#cb12-25"></a>    <span class="dt">array</span>(</span>
+<span id="cb12-26"><a href="#cb12-26"></a>        <span class="st">"titulo"</span>    =&gt; <span class="st">"Como nasceu a Contraponto"</span><span class="ot">,</span></span>
+<span id="cb12-27"><a href="#cb12-27"></a>        <span class="st">"autor"</span>     =&gt; <span class="st">"Rita Ferreira"</span><span class="ot">,</span></span>
+<span id="cb12-28"><a href="#cb12-28"></a>        <span class="st">"categoria"</span> =&gt; <span class="st">"Cultura"</span></span>
+<span id="cb12-29"><a href="#cb12-29"></a>    )<span class="ot">,</span></span>
+<span id="cb12-30"><a href="#cb12-30"></a>    <span class="dt">array</span>(</span>
+<span id="cb12-31"><a href="#cb12-31"></a>        <span class="st">"titulo"</span>    =&gt; <span class="st">"Roteiro cultural de outubro"</span><span class="ot">,</span></span>
+<span id="cb12-32"><a href="#cb12-32"></a>        <span class="st">"autor"</span>     =&gt; <span class="st">"Marco Antunes"</span><span class="ot">,</span></span>
+<span id="cb12-33"><a href="#cb12-33"></a>        <span class="st">"categoria"</span> =&gt; <span class="st">"Música"</span></span>
+<span id="cb12-34"><a href="#cb12-34"></a>    )<span class="ot">,</span></span>
+<span id="cb12-35"><a href="#cb12-35"></a>    <span class="dt">array</span>(</span>
+<span id="cb12-36"><a href="#cb12-36"></a>        <span class="st">"titulo"</span>    =&gt; <span class="st">"Como a IA está a mudar o jornalismo"</span><span class="ot">,</span></span>
+<span id="cb12-37"><a href="#cb12-37"></a>        <span class="st">"autor"</span>     =&gt; <span class="st">"Rita Ferreira"</span><span class="ot">,</span></span>
+<span id="cb12-38"><a href="#cb12-38"></a>        <span class="st">"categoria"</span> =&gt; <span class="st">"Tecnologia"</span></span>
+<span id="cb12-39"><a href="#cb12-39"></a>    )</span>
+<span id="cb12-40"><a href="#cb12-40"></a>)<span class="ot">;</span></span>
+<span id="cb12-41"><a href="#cb12-41"></a></span>
+<span id="cb12-42"><a href="#cb12-42"></a><span class="co">// </span><span class="al">TODO</span><span class="co"> 1: criar a base de dados contraponto, se ainda não existir,</span></span>
+<span id="cb12-43"><a href="#cb12-43"></a><span class="co">// escolhê-la com select_db() e criar a tabela artigos</span></span>
 <span id="cb12-44"><a href="#cb12-44"></a></span>
-<span id="cb12-45"><a href="#cb12-45"></a><span class="co">// </span><span class="al">TODO</span><span class="co"> 2: percorrer $artigos com foreach, inserindo cada um na tabela</span></span>
-<span id="cb12-46"><a href="#cb12-46"></a><span class="co">// artigos através de um prepared statement</span></span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb12-45"><a href="#cb12-45"></a></span>
+<span id="cb12-46"><a href="#cb12-46"></a><span class="co">// </span><span class="al">TODO</span><span class="co"> 2: percorrer $artigos com foreach, inserindo cada um na tabela</span></span>
+<span id="cb12-47"><a href="#cb12-47"></a><span class="co">// artigos através de um prepared statement</span></span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="sourceCode" id="cb13"><pre class="sourceCode numberSource php number-lines code-with-copy"><code class="sourceCode php"><span id="cb13-1"><a href="#cb13-1"></a><span class="op">&lt;!--</span> index<span class="op">.</span>php <span class="op">-</span>-&gt;</span>
 <span id="cb13-2"><a href="#cb13-2"></a><span class="op">&lt;</span><span class="ot">?</span>php</span>
 <span id="cb13-3"><a href="#cb13-3"></a><span class="kw">require</span> <span class="st">"config.php"</span><span class="ot">;</span></span>

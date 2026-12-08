@@ -51,11 +51,13 @@ Antes de escrever a primeira linha de código, Tiago propõe a Rita um
 esboço simples dos dados que o site vai precisar de guardar:
 
 - **Artigo**: cada peça de conteúdo publicada (título, resumo, texto,
-  autor, categoria, data de publicação);
-- **Autor**: quem escreve os artigos da revista;
+  autor, categoria, data de publicação e vistas, o número de leituras);
+- **Autor**: quem escreve os artigos da revista (nome, biografia,
+  fotografia e as vistas de cada um dos seus artigos);
 - **Categoria**: o tema de cada artigo, por exemplo Cultura, Tecnologia
-  ou Música;
-- **Comentário**: o que os leitores escrevem sobre um artigo.
+  ou Música (nome e descrição);
+- **Comentário**: o que os leitores escrevem sobre um artigo (texto,
+  data, artigo associado e leitor).
 
 Este esboço não é ainda uma base de dados, apenas um mapa do problema:
 a implementação, capítulo a capítulo, começa pelas partes mais simples,
@@ -359,11 +361,11 @@ os guardar todos juntos:
 
 ```php
 <?php
-$titulos = array(
+$titulos = [
     "Entrevista: o futuro do jornalismo local",
     "Crítica: a nova exposição do museu",
     "Como nasceu a Contraponto"
-);
+];
 
 echo $titulos[0];  // Entrevista: o futuro do jornalismo local
 echo $titulos[1];  // Crítica: a nova exposição do museu
@@ -381,9 +383,9 @@ declarar mais nenhuma variável; e saber quantos artigos estão publicados
 mantém sempre correto por muitos artigos que sejam publicados ou
 retirados.
 
-A partir do PHP 5.4, `array("...", "...")` pode também ser escrito com a
-sintaxe abreviada `["...", "..."]`, hoje a forma mais comum de o
-encontrar em código PHP recente.
+A sintaxe abreviada `["...", "..."]`, disponível desde o PHP 5.4, é hoje
+a forma mais comum em código PHP recente; escrever `array("...", "...")`
+é equivalente.
 
 Falta ainda responder à terceira pergunta de Tiago: qual a lista de
 artigos, por ordem alfabética? Para além de `count()`, o PHP
@@ -433,11 +435,11 @@ valor tem um significado próprio:
 
 ```php
 <?php
-$artigo = array(
+$artigo = [
     "titulo"    => "Entrevista: o futuro do jornalismo local",
     "autor"     => "Rita Ferreira",
     "categoria" => "Tecnologia"
-);
+];
 
 echo $artigo["titulo"];   // Entrevista: o futuro do jornalismo local
 echo $artigo["autor"];    // Rita Ferreira
@@ -462,33 +464,33 @@ anterior:
 
 ```php
 <?php
-$revistas_concorrentes = array(
-    "generalistas" => array("Visão", "Sábado", "Expresso"),
-    "culturais"    => array("Ler", "Blimunda", "Time Out")
-);
+$revistas = [
+    "generalistas" => ["Visão", "Sábado", "Expresso"],
+    "culturais"    => ["Ler", "Blimunda", "Time Out"]
+];
 
-echo $revistas_concorrentes["generalistas"][0];  // Visão
-echo $revistas_concorrentes["culturais"][1];     // Blimunda
+echo $revistas["generalistas"][0];  // Visão
+echo $revistas["culturais"][1];     // Blimunda
 
 // Um array de registos, cada um por sua vez um array associativo:
 // exatamente o esboço de "Artigo" proposto por Tiago na @sec-03-projeto
-$artigos = array(
-    array(
+$artigos = [
+    [
         "titulo"    => "Entrevista: o futuro do jornalismo local",
         "autor"     => "Rita Ferreira",
         "categoria" => "Tecnologia"
-    ),
-    array(
+    ],
+    [
         "titulo"    => "Crítica: a nova exposição do museu",
         "autor"     => "Marco Antunes",
         "categoria" => "Cultura"
-    ),
-    array(
+    ],
+    [
         "titulo"    => "Como nasceu a Contraponto",
         "autor"     => "Rita Ferreira",
         "categoria" => "Cultura"
-    )
-);
+    ]
+];
 
 echo $artigos[0]["titulo"];  // Entrevista: o futuro do jornalismo local
 echo $artigos[2]["autor"];   // Rita Ferreira
@@ -542,11 +544,11 @@ if ($media >= 500) {                        # <4>
 3. Divide a soma pelo número de artigos, obtendo a média: 3090 / 4 = 772,5.
 4. Compara a média com o valor de referência da revista, decidindo o resultado final.
 
-Note-se que `array_sum()` devolve um `float` sempre que a divisão não é
-exata, mesmo que todas as vistas somadas sejam inteiras, o que é
-consistente com o comportamento de tipagem dinâmica visto na
-@sec-03-tipos: o PHP escolhe automaticamente o tipo mais adequado ao
-resultado de cada operação.
+Note-se que o `array_sum()` devolve aqui um inteiro, porque todas as
+vistas são inteiras. É a divisão que dá um `float` quando o resultado
+não é exato: `3090 / 4` dá 772.5, mas `3000 / 4` daria o inteiro 750.
+É a tipagem dinâmica vista na @sec-03-tipos: o PHP escolhe
+automaticamente o tipo mais adequado ao resultado de cada operação.
 
 O código completo da demonstração feita na aula sobre variáveis e
 arrays, pronto a copiar, está disponível na @sec-apB-variaveis.

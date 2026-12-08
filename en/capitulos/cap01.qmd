@@ -84,7 +84,7 @@ Databases are essentially divided into two broad groups:
 - **Relational**, organised into tables with a fixed schema and relationships between them, such as PostgreSQL, MySQL or SQLite;
 - **Non-relational** (*NoSQL*), with more flexible schemas, such as MongoDB and Firebase (Cloud Firestore), both document-oriented [@firebase_firestore_datamodel], or Redis (key-value, widely used for *caching*).
 
-To make it easier to access databases from object-oriented code, object-relational mapping (ORM) tools are frequently used, such as Eloquent (Laravel's native ORM), Prisma, Drizzle or TypeORM in JavaScript/TypeScript, Mongoose for MongoDB, or SQLAlchemy in Python. Prisma is the most used by number of projects, but Drizzle has grown notably among projects that favour more direct control over the generated SQL [@bytebase_drizzle_vs_prisma_2026].
+To make it easier to access databases from object-oriented code, object-relational mapping (ORM) tools are frequently used, such as Eloquent (Laravel's native ORM), Prisma, Drizzle or TypeORM in JavaScript/TypeScript, Mongoose for MongoDB, SQLAlchemy in Python, or Hibernate in Java. Prisma is the most used by number of projects, but Drizzle has grown notably among projects that favour more direct control over the generated SQL [@bytebase_drizzle_vs_prisma_2026].
 
 ## References {#sec-01-references-en .unnumbered}
 

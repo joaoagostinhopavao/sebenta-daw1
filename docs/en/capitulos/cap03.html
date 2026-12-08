@@ -366,10 +366,10 @@ div.csl-indent {
 <p>Rita Ferreira has run Contraponto, a cultural print magazine, for over ten years, and now wants a digital version: a site where the magazine’s articles are available online, organised by category, with room for readers to comment. Tiago Correia, a final-year Communication and Multimedia student, takes on the challenge of building that site over the semester, applying what he learns in this course.</p>
 <p>Before writing the first line of code, Tiago proposes a simple sketch to Rita of the data the site will need to store:</p>
 <ul>
-<li><strong>Article</strong>: each published piece of content (title, summary, text, author, category, publication date);</li>
-<li><strong>Author</strong>: who writes the magazine’s articles;</li>
-<li><strong>Category</strong>: the topic of each article, for example Culture, Technology or Music;</li>
-<li><strong>Comment</strong>: what readers write about an article.</li>
+<li><strong>Article</strong>: each published piece of content (title, summary, text, author, category, publication date and views, the number of reads);</li>
+<li><strong>Author</strong>: who writes the magazine’s articles (name, biography, photograph and the views of each of their articles);</li>
+<li><strong>Category</strong>: the topic of each article, for example Culture, Technology or Music (name and description);</li>
+<li><strong>Comment</strong>: what readers write about an article (text, date, related article and reader).</li>
 </ul>
 <p>This sketch is not yet a database, only a map of the problem: the implementation, chapter by chapter, starts with the simplest parts, and only adds new complexity as Tiago learns new tools of the language, from the arrays seen in <a href="#sec-03-arrays-en" class="quarto-xref"><span>Section 3.8</span></a> to the database tables from <a href="cap08.html#sec-08-dbms-en" class="quarto-xref"><span>Section 8.1</span></a> onward.</p>
 </section>
@@ -526,11 +526,11 @@ div.csl-indent {
 <h3 data-number="3.8.1" class="anchored" data-anchor-id="sec-03-indexed-arrays-en"><span class="header-section-number">3.8.1</span> Indexed Arrays</h3>
 <p>The simplest type of array is the indexed (or numeric) array, in which each value is accessed through an integer index, which always starts at 0. It is the right structure for Contraponto’s titles problem, since there is no need to give each article its own name, only to store them all together:</p>
 <div class="sourceCode" id="cb11"><pre class="sourceCode numberSource php number-lines code-with-copy"><code class="sourceCode php"><span id="cb11-1"><a href="#cb11-1"></a><span class="kw">&lt;?php</span></span>
-<span id="cb11-2"><a href="#cb11-2"></a><span class="va">$titulos</span> <span class="op">=</span> <span class="dt">array</span>(</span>
+<span id="cb11-2"><a href="#cb11-2"></a><span class="va">$titulos</span> <span class="op">=</span> [</span>
 <span id="cb11-3"><a href="#cb11-3"></a>    <span class="st">"Entrevista: o futuro do jornalismo local"</span><span class="ot">,</span></span>
 <span id="cb11-4"><a href="#cb11-4"></a>    <span class="st">"Crítica: a nova exposição do museu"</span><span class="ot">,</span></span>
 <span id="cb11-5"><a href="#cb11-5"></a>    <span class="st">"Como nasceu a Contraponto"</span></span>
-<span id="cb11-6"><a href="#cb11-6"></a>)<span class="ot">;</span></span>
+<span id="cb11-6"><a href="#cb11-6"></a>]<span class="ot">;</span></span>
 <span id="cb11-7"><a href="#cb11-7"></a></span>
 <span id="cb11-8"><a href="#cb11-8"></a><span class="kw">echo</span> <span class="va">$titulos</span>[<span class="dv">0</span>]<span class="ot">;</span>  <span class="co">// Entrevista: o futuro do jornalismo local</span></span>
 <span id="cb11-9"><a href="#cb11-9"></a><span class="kw">echo</span> <span class="va">$titulos</span>[<span class="dv">1</span>]<span class="ot">;</span>  <span class="co">// Crítica: a nova exposição do museu</span></span>
@@ -539,7 +539,7 @@ div.csl-indent {
 <span id="cb11-12"><a href="#cb11-12"></a><span class="va">$titulos</span>[] <span class="op">=</span> <span class="st">"Roteiro cultural de outubro"</span><span class="ot">;</span>  <span class="co">// adds a new element at the end</span></span>
 <span id="cb11-13"><a href="#cb11-13"></a><span class="kw">echo</span> <span class="fu">count</span>(<span class="va">$titulos</span>)<span class="ot">;</span>                        <span class="co">// 4, the number of elements in the array</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p>Two of Tiago’s questions are already solved with very little code: publishing a new article is a single statement, <code>$titulos[] = "Roteiro cultural de outubro"</code>, with no need to declare any further variable; and knowing how many articles are published is just <code>count($titulos)</code>, the number of elements in the array, which stays correct no matter how many articles are published or removed.</p>
-<p>From PHP 5.4 onward, <code>array("...", "...")</code> can also be written with the shorthand syntax <code>["...", "..."]</code>, today the most common way to find it in recent PHP code.</p>
+<p>The shorthand syntax <code>["...", "..."]</code>, available since PHP 5.4, is today the most common form in recent PHP code; writing <code>array("...", "...")</code> is equivalent.</p>
 <p>Tiago’s third question is still unanswered: what is the list of articles, in alphabetical order? Besides <code>count()</code>, PHP provides several other functions for working with the content of an indexed array, without having to loop through its elements manually:</p>
 <div class="sourceCode" id="cb12"><pre class="sourceCode numberSource php number-lines code-with-copy"><code class="sourceCode php"><span id="cb12-1"><a href="#cb12-1"></a><span class="kw">&lt;?php</span></span>
 <span id="cb12-2"><a href="#cb12-2"></a><span class="va">$categorias</span> <span class="op">=</span> [<span class="st">"Tecnologia"</span><span class="ot">,</span> <span class="st">"Cultura"</span><span class="ot">,</span> <span class="st">"Música"</span><span class="ot">,</span> <span class="st">"Cinema"</span>]<span class="ot">;</span></span>
@@ -562,11 +562,11 @@ div.csl-indent {
 <h3 data-number="3.8.2" class="anchored" data-anchor-id="sec-03-associative-arrays-en"><span class="header-section-number">3.8.2</span> Associative Arrays</h3>
 <p>An indexed array handles a simple list of titles well, but the Contraponto site will quickly need to store more information about each article, not just its title: the author, the category, the summary. Storing all this information in an indexed array would require memorising that index <code>0</code> always corresponds to the title, <code>1</code> to the author, and so on, code that is hard to read and easy to get wrong. An associative array solves exactly this problem: each value is accessed through a key of one’s choosing, typically a <em>string</em>, instead of a numeric index, which makes the code much more readable when each value has its own meaning:</p>
 <div class="sourceCode" id="cb13"><pre class="sourceCode numberSource php number-lines code-with-copy"><code class="sourceCode php"><span id="cb13-1"><a href="#cb13-1"></a><span class="kw">&lt;?php</span></span>
-<span id="cb13-2"><a href="#cb13-2"></a><span class="va">$artigo</span> <span class="op">=</span> <span class="dt">array</span>(</span>
+<span id="cb13-2"><a href="#cb13-2"></a><span class="va">$artigo</span> <span class="op">=</span> [</span>
 <span id="cb13-3"><a href="#cb13-3"></a>    <span class="st">"titulo"</span>    =&gt; <span class="st">"Entrevista: o futuro do jornalismo local"</span><span class="ot">,</span></span>
 <span id="cb13-4"><a href="#cb13-4"></a>    <span class="st">"autor"</span>     =&gt; <span class="st">"Rita Ferreira"</span><span class="ot">,</span></span>
 <span id="cb13-5"><a href="#cb13-5"></a>    <span class="st">"categoria"</span> =&gt; <span class="st">"Tecnologia"</span></span>
-<span id="cb13-6"><a href="#cb13-6"></a>)<span class="ot">;</span></span>
+<span id="cb13-6"><a href="#cb13-6"></a>]<span class="ot">;</span></span>
 <span id="cb13-7"><a href="#cb13-7"></a></span>
 <span id="cb13-8"><a href="#cb13-8"></a><span class="kw">echo</span> <span class="va">$artigo</span>[<span class="st">"titulo"</span>]<span class="ot">;</span>   <span class="co">// Entrevista: o futuro do jornalismo local</span></span>
 <span id="cb13-9"><a href="#cb13-9"></a><span class="kw">echo</span> <span class="va">$artigo</span>[<span class="st">"autor"</span>]<span class="ot">;</span>    <span class="co">// Rita Ferreira</span></span>
@@ -579,33 +579,33 @@ div.csl-indent {
 <h3 data-number="3.8.3" class="anchored" data-anchor-id="sec-03-multidimensional-arrays-en"><span class="header-section-number">3.8.3</span> Multidimensional Arrays</h3>
 <p>A multidimensional array is an array whose values are themselves other arrays, which makes it possible to represent more structured data, such as categories with lists of items, or a list of records, each with several fields — exactly the problem raised at the end of the previous section:</p>
 <div class="sourceCode" id="cb14"><pre class="sourceCode numberSource php number-lines code-with-copy"><code class="sourceCode php"><span id="cb14-1"><a href="#cb14-1"></a><span class="kw">&lt;?php</span></span>
-<span id="cb14-2"><a href="#cb14-2"></a><span class="va">$revistas_concorrentes</span> <span class="op">=</span> <span class="dt">array</span>(</span>
-<span id="cb14-3"><a href="#cb14-3"></a>    <span class="st">"generalistas"</span> =&gt; <span class="dt">array</span>(<span class="st">"Visão"</span><span class="ot">,</span> <span class="st">"Sábado"</span><span class="ot">,</span> <span class="st">"Expresso"</span>)<span class="ot">,</span></span>
-<span id="cb14-4"><a href="#cb14-4"></a>    <span class="st">"culturais"</span>    =&gt; <span class="dt">array</span>(<span class="st">"Ler"</span><span class="ot">,</span> <span class="st">"Blimunda"</span><span class="ot">,</span> <span class="st">"Time Out"</span>)</span>
-<span id="cb14-5"><a href="#cb14-5"></a>)<span class="ot">;</span></span>
+<span id="cb14-2"><a href="#cb14-2"></a><span class="va">$revistas</span> <span class="op">=</span> [</span>
+<span id="cb14-3"><a href="#cb14-3"></a>    <span class="st">"generalistas"</span> =&gt; [<span class="st">"Visão"</span><span class="ot">,</span> <span class="st">"Sábado"</span><span class="ot">,</span> <span class="st">"Expresso"</span>]<span class="ot">,</span></span>
+<span id="cb14-4"><a href="#cb14-4"></a>    <span class="st">"culturais"</span>    =&gt; [<span class="st">"Ler"</span><span class="ot">,</span> <span class="st">"Blimunda"</span><span class="ot">,</span> <span class="st">"Time Out"</span>]</span>
+<span id="cb14-5"><a href="#cb14-5"></a>]<span class="ot">;</span></span>
 <span id="cb14-6"><a href="#cb14-6"></a></span>
-<span id="cb14-7"><a href="#cb14-7"></a><span class="kw">echo</span> <span class="va">$revistas_concorrentes</span>[<span class="st">"generalistas"</span>][<span class="dv">0</span>]<span class="ot">;</span>  <span class="co">// Visão</span></span>
-<span id="cb14-8"><a href="#cb14-8"></a><span class="kw">echo</span> <span class="va">$revistas_concorrentes</span>[<span class="st">"culturais"</span>][<span class="dv">1</span>]<span class="ot">;</span>     <span class="co">// Blimunda</span></span>
+<span id="cb14-7"><a href="#cb14-7"></a><span class="kw">echo</span> <span class="va">$revistas</span>[<span class="st">"generalistas"</span>][<span class="dv">0</span>]<span class="ot">;</span>  <span class="co">// Visão</span></span>
+<span id="cb14-8"><a href="#cb14-8"></a><span class="kw">echo</span> <span class="va">$revistas</span>[<span class="st">"culturais"</span>][<span class="dv">1</span>]<span class="ot">;</span>     <span class="co">// Blimunda</span></span>
 <span id="cb14-9"><a href="#cb14-9"></a></span>
 <span id="cb14-10"><a href="#cb14-10"></a><span class="co">// An array of records, each one in turn an associative array:</span></span>
 <span id="cb14-11"><a href="#cb14-11"></a><span class="co">// exactly the "Article" sketch Tiago proposed in @sec-03-project-en</span></span>
-<span id="cb14-12"><a href="#cb14-12"></a><span class="va">$artigos</span> <span class="op">=</span> <span class="dt">array</span>(</span>
-<span id="cb14-13"><a href="#cb14-13"></a>    <span class="dt">array</span>(</span>
+<span id="cb14-12"><a href="#cb14-12"></a><span class="va">$artigos</span> <span class="op">=</span> [</span>
+<span id="cb14-13"><a href="#cb14-13"></a>    [</span>
 <span id="cb14-14"><a href="#cb14-14"></a>        <span class="st">"titulo"</span>    =&gt; <span class="st">"Entrevista: o futuro do jornalismo local"</span><span class="ot">,</span></span>
 <span id="cb14-15"><a href="#cb14-15"></a>        <span class="st">"autor"</span>     =&gt; <span class="st">"Rita Ferreira"</span><span class="ot">,</span></span>
 <span id="cb14-16"><a href="#cb14-16"></a>        <span class="st">"categoria"</span> =&gt; <span class="st">"Tecnologia"</span></span>
-<span id="cb14-17"><a href="#cb14-17"></a>    )<span class="ot">,</span></span>
-<span id="cb14-18"><a href="#cb14-18"></a>    <span class="dt">array</span>(</span>
+<span id="cb14-17"><a href="#cb14-17"></a>    ]<span class="ot">,</span></span>
+<span id="cb14-18"><a href="#cb14-18"></a>    [</span>
 <span id="cb14-19"><a href="#cb14-19"></a>        <span class="st">"titulo"</span>    =&gt; <span class="st">"Crítica: a nova exposição do museu"</span><span class="ot">,</span></span>
 <span id="cb14-20"><a href="#cb14-20"></a>        <span class="st">"autor"</span>     =&gt; <span class="st">"Marco Antunes"</span><span class="ot">,</span></span>
 <span id="cb14-21"><a href="#cb14-21"></a>        <span class="st">"categoria"</span> =&gt; <span class="st">"Cultura"</span></span>
-<span id="cb14-22"><a href="#cb14-22"></a>    )<span class="ot">,</span></span>
-<span id="cb14-23"><a href="#cb14-23"></a>    <span class="dt">array</span>(</span>
+<span id="cb14-22"><a href="#cb14-22"></a>    ]<span class="ot">,</span></span>
+<span id="cb14-23"><a href="#cb14-23"></a>    [</span>
 <span id="cb14-24"><a href="#cb14-24"></a>        <span class="st">"titulo"</span>    =&gt; <span class="st">"Como nasceu a Contraponto"</span><span class="ot">,</span></span>
 <span id="cb14-25"><a href="#cb14-25"></a>        <span class="st">"autor"</span>     =&gt; <span class="st">"Rita Ferreira"</span><span class="ot">,</span></span>
 <span id="cb14-26"><a href="#cb14-26"></a>        <span class="st">"categoria"</span> =&gt; <span class="st">"Cultura"</span></span>
-<span id="cb14-27"><a href="#cb14-27"></a>    )</span>
-<span id="cb14-28"><a href="#cb14-28"></a>)<span class="ot">;</span></span>
+<span id="cb14-27"><a href="#cb14-27"></a>    ]</span>
+<span id="cb14-28"><a href="#cb14-28"></a>]<span class="ot">;</span></span>
 <span id="cb14-29"><a href="#cb14-29"></a></span>
 <span id="cb14-30"><a href="#cb14-30"></a><span class="kw">echo</span> <span class="va">$artigos</span>[<span class="dv">0</span>][<span class="st">"titulo"</span>]<span class="ot">;</span>  <span class="co">// Entrevista: o futuro do jornalismo local</span></span>
 <span id="cb14-31"><a href="#cb14-31"></a><span class="kw">echo</span> <span class="va">$artigos</span>[<span class="dv">2</span>][<span class="st">"autor"</span>]<span class="ot">;</span>   <span class="co">// Rita Ferreira</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
@@ -650,7 +650,7 @@ div.csl-indent {
 <span data-code-cell="annotated-cell-15" data-code-lines="13" data-code-annotation="4">Compares the average with the magazine’s reference value, deciding the final result.</span>
 </dd>
 </dl>
-<p>Note that <code>array_sum()</code> returns a <code>float</code> whenever the division is not exact, even when all the added-up views are integers, which is consistent with the dynamic-typing behaviour seen in <a href="#sec-03-types-en" class="quarto-xref"><span>Section 3.7</span></a>: PHP automatically picks the most suitable type for the result of each operation.</p>
+<p>Note that <code>array_sum()</code> returns an integer here, because all the views are integers. It is the division that yields a <code>float</code> when the result is not exact: <code>3090 / 4</code> gives 772.5, but <code>3000 / 4</code> would give the integer 750. This is the dynamic typing seen in <a href="#sec-03-types-en" class="quarto-xref"><span>Section 3.7</span></a>: PHP automatically picks the most suitable type for the result of each operation.</p>
 <p>The complete code from the in-class demonstration on variables and arrays, ready to copy, is available in <a href="apendiceB.html#sec-apB-variables-en" class="quarto-xref"><span>Section B.2</span></a>.</p>
 </section>
 </section>

@@ -57,9 +57,13 @@ tudo o que foi visto no capítulo anterior:
 3. Escreve uma **mensagem de pedido `HTTP`**  e envia-a através desse
    *socket* `TCP`; se não for indicado explicitamente o nome de uma
    página web no URL, o servidor assume, por omissão, `index.html` (se esta não existir, procura outras páginas por omissão, como `index.php`, `default.html`, etc.);
-4. A camada `TCP` **aceita a mensagem** e garante a sua entrega fiável ao
-   servidor, tal como descrito na @sec-06-tcp;
-5. O servidor responde, enviando uma **mensagem de resposta** que percorre o
+4. A camada `TCP` **aceita a mensagem**, junta-lhe um cabeçalho com as
+   portas e garante a sua entrega fiável ao servidor, tal como descrito
+   na @sec-06-tcp;
+5. A camada de rede junta um cabeçalho com os endereços `IP` de origem e
+   de destino, e a camada de ligação um cabeçalho com os endereços
+   `MAC`; a placa de rede envia depois os sinais;
+6. O servidor responde, enviando uma **mensagem de resposta** que percorre o
    caminho inverso, através da mesma pilha de protocolos, até chegar de
    volta ao *browser*, que a interpreta e apresenta a página ao
    utilizador.
@@ -75,8 +79,39 @@ Uma mensagem de pedido `HTTP` completa tem a seguinte estrutura geral:
 [corpo]
 ```
 
-O método indica a intenção do cliente. Os mais usados no desenvolvimento
-web são o `GET` e o `POST`.
+O método indica a intenção do cliente: o `GET` obtém um recurso, o
+`POST` envia dados, o `PUT` substitui um recurso e o `DELETE` apaga-o. Os
+mais usados nas páginas web são o `GET` e o `POST`.
+
+### Do URL ao Pedido {#sec-07-url-pedido}
+
+O *browser* constrói a mensagem a partir do URL. Para este endereço:
+
+```
+http://contraponto.pt/artigos.php?categoria=Cultura
+```
+
+o pedido enviado é:
+
+```bash
+GET /artigos.php?categoria=Cultura HTTP/1.1
+Host: contraponto.pt
+Accept: text/html
+User-Agent: Mozilla/5.0
+```
+
+Cada parte do URL tem o seu destino:
+
+- `http://` decide a porta do *socket* (80) e não entra na mensagem;
+- `contraponto.pt` é traduzido num endereço `IP` pelo `DNS` e vai no
+  cabeçalho `Host`, obrigatório;
+- o caminho e os parâmetros, `/artigos.php?categoria=Cultura`, vão na
+  primeira linha, a seguir ao método.
+
+Os restantes cabeçalhos são acrescentados pelo próprio *browser*: o
+`Accept` indica os formatos que aceita, o `User-Agent` identifica o
+*browser* usado e o `Accept-Language` a língua preferida. Num `GET`, o
+corpo vai vazio.
 
 ### O Método GET {#sec-07-get}
 
@@ -130,7 +165,14 @@ práticas concretas:
   esta pode ser marcada como favorita ou partilhada, permitindo voltar
   aos mesmos resultados sempre que necessário, tal como o próprio
   *link* de categoria da Contraponto visto na @sec-07-get; o `POST` não
-  permite isto diretamente, porque os dados não ficam visíveis na URL.
+  permite isto diretamente, porque os dados não ficam visíveis na URL;
+- **Recarregar a página**: com `GET`, o pedido repete-se sem
+  consequências; com `POST`, a ação pode repetir-se (um comentário
+  publicado duas vezes), pelo que o *browser* pede confirmação antes de
+  repetir o pedido.
+
+Em resumo, um pedido que só consulta usa `GET`, e um pedido que altera
+algo no servidor usa `POST`.
 
 ### Recursos Virtuais {#sec-07-recursos-virtuais}
 
@@ -203,7 +245,7 @@ esboçado na @sec-03-projeto, quando um leitor o submete:
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $nome_comentario = $_POST["nome"];
     $texto_comentario = $_POST["texto"];
-    echo "Comentário de $nome_comentario recebido: $texto_comentario";
+    echo "$nome_comentario escreveu: $texto_comentario";
 }
 ```
 
@@ -214,7 +256,7 @@ Este código verifica o método do pedido, mas não garante que os campos exista
 if (isset($_POST["nome"], $_POST["texto"])) {
     $nome_comentario = $_POST["nome"];
     $texto_comentario = $_POST["texto"];
-    echo "Comentário de $nome_comentario recebido: $texto_comentario";
+    echo "$nome_comentario escreveu: $texto_comentario";
 }
 ```
 
@@ -227,7 +269,7 @@ Para juntar texto e variáveis, o PHP permite duas formas equivalentes. O exempl
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $nome_comentario = $_POST["nome"];
     $texto_comentario = $_POST["texto"];
-    echo "Comentário de " . $nome_comentario . " recebido: " . $texto_comentario;
+    echo $nome_comentario . " escreveu: " . $texto_comentario;
 }
 ```
 
@@ -248,6 +290,10 @@ o pedido se destina, essencial quando um mesmo endereço IP aloja vários
 domínios diferentes, como o próprio servidor da Contraponto.
 
 O cabeçalho `Content-Type` indica o tipo de conteúdo do corpo da mensagem. Num pedido `POST` com os dados de um formulário, por exemplo, tem o valor `application/x-www-form-urlencoded`; numa resposta, o valor `text/html` informa o *browser* de que o corpo é uma página HTML. Só faz sentido quando a mensagem tem corpo, pelo que um pedido `GET` normalmente não o inclui.
+
+No PHP, os cabeçalhos do pedido chegam através de `$_SERVER`: o `Host`,
+por exemplo, está em `$_SERVER["HTTP_HOST"]`, com o valor
+`"contraponto.pt"`.
 
 ::: {.callout-note}
 Outros cabeçalhos comuns, como o `Accept`, estão descritos na
@@ -343,15 +389,35 @@ seguintes a esse mesmo servidor, permitindo a este reconhecer o cliente:
 
 ```bash
 HTTP/1.1 200 OK
-Set-Cookie: sessao=00b38b9a6f949a8df5476999c876789e; Path=/
+Set-Cookie: utilizador=joao
 ```
 
-Em PHP, um *cookie* cria-se com a função `setcookie()`:
+No pedido seguinte, o *browser* devolve-o ao servidor, no cabeçalho
+`Cookie`:
+
+```bash
+GET /artigos.php HTTP/1.1
+Host: contraponto.pt
+Cookie: utilizador=joao
+```
+
+Em PHP, um *cookie* cria-se com a função `setcookie()`, aqui com a
+validade de uma hora (3600 segundos):
 
 ```php
 <?php
 setcookie("utilizador", "joao", time() + 3600);
 ```
+
+Nos pedidos seguintes, o seu valor lê-se através de `$_COOKIE`:
+
+```php
+<?php
+if (isset($_COOKIE["utilizador"])) {
+    echo $_COOKIE["utilizador"];  // joao
+}
+```
+
 Um *cookie*, por si só, não constitui autenticação: apenas permite
 reconhecer que um pedido vem do mesmo *browser* que o recebeu
 anteriormente.
@@ -388,11 +454,14 @@ echo "Bem-vindo, " . $_SESSION["utilizador"];
 
 A @tbl-07-cookies-sessoes compara as duas soluções.
 
-| Aspeto          | *Cookies*                         | Sessões                                       |
-|-----------------|-----------------------------------|-----------------------------------------------|
-| Dados guardados | No *browser* do cliente           | No servidor                                   |
-| Duração         | Configurável através de `Expires` | Até fechar o *browser* ou expirar (*timeout*) |
-| Segurança       | Expostos no cliente               | Dados sensíveis ficam no servidor             |
+| Aspeto                    | *Cookies*                             | Sessões                                       |
+|---------------------------|---------------------------------------|-----------------------------------------------|
+| Dados guardados           | No *browser* do cliente               | No servidor                                   |
+| O que o *browser* guarda  | Os próprios dados (`utilizador=joao`) | Só um identificador (`PHPSESSID=...`)         |
+| Duração                   | Configurável através de `Expires`     | Até fechar o *browser* ou expirar (*timeout*) |
+| Quem os pode alterar      | O utilizador, no seu *browser*        | Só o servidor                                 |
+| Segurança                 | Expostos no cliente                   | Dados sensíveis ficam no servidor             |
+| Em PHP                    | `$_COOKIE`                            | `$_SESSION`                                   |
 
 : Comparação entre *cookies* e sessões. {#tbl-07-cookies-sessoes}
 

@@ -308,9 +308,10 @@ require "footer.php";
 
 Starter file for the challenge in @sec-08-challenge-en. `header.php` and
 `footer.php` stay the same as in the previous chapters; `config.php`
-already establishes the connection to MySQL, missing only creating the
-database and the table; `seed.php` picks up the usual `$artigos`
-catalogue, to migrate it, once, into the table; and `index.php` still
+already establishes the connection to the `contraponto` database;
+`seed.php` connects to MySQL without naming the database, which may not
+exist yet, in order to create it, create the table and migrate into it,
+once, the usual `$artigos` catalogue; and `index.php` still
 iterates over the in-memory array, as in the previous challenge, missing
 only replacing that `foreach` with a database query.
 
@@ -355,7 +356,8 @@ if ($conexao->connect_error) {
 //    artigos table through a prepared statement. This file only
 //    needs to be run once.
 
-require "config.php";
+// Connect to MySQL without naming the database, which may not exist yet
+$conexao = new mysqli("localhost", "utilizador", "password");
 
 $artigos = array(
     array(
@@ -385,8 +387,8 @@ $artigos = array(
     )
 );
 
-// TODO 1: create the contraponto database and the artigos table, if
-// they don't already exist
+// TODO 1: create the contraponto database, if it doesn't exist yet,
+// select it with select_db() and create the artigos table
 
 
 // TODO 2: iterate over $artigos with foreach, inserting each one into

@@ -85,8 +85,8 @@ The `date()` function formats the server's current date and time according to a 
 
 ```php
 <?php
-echo date("d/m/Y");        // 24/08/2026
-echo date("d/m/Y H:i:s");  // 24/08/2026 15:42:07
+echo date("d/m/Y");        // 26/10/2026
+echo date("d/m/Y H:i:s");  // 26/10/2026 15:42:07
 echo date("H:i");          // 15:42
 ```
 
@@ -108,14 +108,15 @@ For more complex operations on dates, PHP provides the object-oriented `DateTime
 
 ```php
 <?php
-$data_publicacao = new DateTime("2026-08-20");
+$data_publicacao = new DateTime("2026-10-19");
 $hoje = new DateTime();
 $diferenca = $data_publicacao->diff($hoje);
-echo $diferenca->days . " dias desde a publicação";  // e.g.: 4 dias
+echo $diferenca->days . " dias desde a publicação";  // 7 (on 26/10/2026)
 
 $data_agendada = new DateTime();
 $data_agendada->modify("+7 days");
 echo "Publicação agendada para " . $data_agendada->format("d/m/Y");
+// Publicação agendada para 02/11/2026
 ```
 
 The complete code for the demonstration done in class about dates, including the leap-year calculation, is available in @sec-apB-dates-en.

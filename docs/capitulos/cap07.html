@@ -296,10 +296,11 @@ div.csl-indent {
   <li><a href="#sec-07-processo" id="toc-sec-07-processo" class="nav-link" data-scroll-target="#sec-07-processo"><span class="header-section-number">7.3</span> O Que Acontece Quando se Escreve um URL</a></li>
   <li><a href="#sec-07-mensagem-pedido" id="toc-sec-07-mensagem-pedido" class="nav-link" data-scroll-target="#sec-07-mensagem-pedido"><span class="header-section-number">7.4</span> A Mensagem de Pedido</a>
   <ul class="collapse">
-  <li><a href="#sec-07-get" id="toc-sec-07-get" class="nav-link" data-scroll-target="#sec-07-get"><span class="header-section-number">7.4.1</span> O Método GET</a></li>
-  <li><a href="#sec-07-post" id="toc-sec-07-post" class="nav-link" data-scroll-target="#sec-07-post"><span class="header-section-number">7.4.2</span> O Método POST</a></li>
-  <li><a href="#sec-07-get-vs-post" id="toc-sec-07-get-vs-post" class="nav-link" data-scroll-target="#sec-07-get-vs-post"><span class="header-section-number">7.4.3</span> GET vs.&nbsp;POST</a></li>
-  <li><a href="#sec-07-recursos-virtuais" id="toc-sec-07-recursos-virtuais" class="nav-link" data-scroll-target="#sec-07-recursos-virtuais"><span class="header-section-number">7.4.4</span> Recursos Virtuais</a></li>
+  <li><a href="#sec-07-url-pedido" id="toc-sec-07-url-pedido" class="nav-link" data-scroll-target="#sec-07-url-pedido"><span class="header-section-number">7.4.1</span> Do URL ao Pedido</a></li>
+  <li><a href="#sec-07-get" id="toc-sec-07-get" class="nav-link" data-scroll-target="#sec-07-get"><span class="header-section-number">7.4.2</span> O Método GET</a></li>
+  <li><a href="#sec-07-post" id="toc-sec-07-post" class="nav-link" data-scroll-target="#sec-07-post"><span class="header-section-number">7.4.3</span> O Método POST</a></li>
+  <li><a href="#sec-07-get-vs-post" id="toc-sec-07-get-vs-post" class="nav-link" data-scroll-target="#sec-07-get-vs-post"><span class="header-section-number">7.4.4</span> GET vs.&nbsp;POST</a></li>
+  <li><a href="#sec-07-recursos-virtuais" id="toc-sec-07-recursos-virtuais" class="nav-link" data-scroll-target="#sec-07-recursos-virtuais"><span class="header-section-number">7.4.5</span> Recursos Virtuais</a></li>
   </ul></li>
   <li><a href="#sec-07-supervariaveis" id="toc-sec-07-supervariaveis" class="nav-link" data-scroll-target="#sec-07-supervariaveis"><span class="header-section-number">7.5</span> Supervariáveis</a></li>
   <li><a href="#sec-07-cabecalhos" id="toc-sec-07-cabecalhos" class="nav-link" data-scroll-target="#sec-07-cabecalhos"><span class="header-section-number">7.6</span> Cabeçalhos HTTP</a></li>
@@ -374,7 +375,8 @@ div.csl-indent {
 <li>O <em>browser</em> extrai o nome do servidor (<em>hostname</em>) do URL, incluindo o número de porta, se indicado, e consulta o <code>DNS</code> para obter o seu endereço <code>IP</code>;</li>
 <li>De seguida o <em>browser</em> abre um <em>socket</em> <code>TCP</code>, especificando o <code>IP</code> de destino e a porta a usar (por omissão a porta 80 para uma página web comum);</li>
 <li>Escreve uma <strong>mensagem de pedido <code>HTTP</code></strong> e envia-a através desse <em>socket</em> <code>TCP</code>; se não for indicado explicitamente o nome de uma página web no URL, o servidor assume, por omissão, <code>index.html</code> (se esta não existir, procura outras páginas por omissão, como <code>index.php</code>, <code>default.html</code>, etc.);</li>
-<li>A camada <code>TCP</code> <strong>aceita a mensagem</strong> e garante a sua entrega fiável ao servidor, tal como descrito na <a href="cap06.html#sec-06-tcp" class="quarto-xref"><span>Secção 6.5.1</span></a>;</li>
+<li>A camada <code>TCP</code> <strong>aceita a mensagem</strong>, junta-lhe um cabeçalho com as portas e garante a sua entrega fiável ao servidor, tal como descrito na <a href="cap06.html#sec-06-tcp" class="quarto-xref"><span>Secção 6.5.1</span></a>;</li>
+<li>A camada de rede junta um cabeçalho com os endereços <code>IP</code> de origem e de destino, e a camada de ligação um cabeçalho com os endereços <code>MAC</code>; a placa de rede envia depois os sinais;</li>
 <li>O servidor responde, enviando uma <strong>mensagem de resposta</strong> que percorre o caminho inverso, através da mesma pilha de protocolos, até chegar de volta ao <em>browser</em>, que a interpreta e apresenta a página ao utilizador.</li>
 </ol>
 </section>
@@ -385,11 +387,28 @@ div.csl-indent {
 <span id="cb1-2"><a href="#cb1-2"></a><span class="ex">[cabeçalhos]</span></span>
 <span id="cb1-3"><a href="#cb1-3"></a></span>
 <span id="cb1-4"><a href="#cb1-4"></a><span class="ex">[corpo]</span></span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<p>O método indica a intenção do cliente. Os mais usados no desenvolvimento web são o <code>GET</code> e o <code>POST</code>.</p>
-<section id="sec-07-get" class="level3" data-number="7.4.1">
-<h3 data-number="7.4.1" class="anchored" data-anchor-id="sec-07-get"><span class="header-section-number">7.4.1</span> O Método GET</h3>
+<p>O método indica a intenção do cliente: o <code>GET</code> obtém um recurso, o <code>POST</code> envia dados, o <code>PUT</code> substitui um recurso e o <code>DELETE</code> apaga-o. Os mais usados nas páginas web são o <code>GET</code> e o <code>POST</code>.</p>
+<section id="sec-07-url-pedido" class="level3" data-number="7.4.1">
+<h3 data-number="7.4.1" class="anchored" data-anchor-id="sec-07-url-pedido"><span class="header-section-number">7.4.1</span> Do URL ao Pedido</h3>
+<p>O <em>browser</em> constrói a mensagem a partir do URL. Para este endereço:</p>
+<pre><code>http://contraponto.pt/artigos.php?categoria=Cultura</code></pre>
+<p>o pedido enviado é:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1"></a><span class="ex">GET</span> /artigos.php<span class="pp">?</span>categoria=Cultura HTTP/1.1</span>
+<span id="cb3-2"><a href="#cb3-2"></a><span class="ex">Host:</span> contraponto.pt</span>
+<span id="cb3-3"><a href="#cb3-3"></a><span class="ex">Accept:</span> text/html</span>
+<span id="cb3-4"><a href="#cb3-4"></a><span class="ex">User-Agent:</span> Mozilla/5.0</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Cada parte do URL tem o seu destino:</p>
+<ul>
+<li><code>http://</code> decide a porta do <em>socket</em> (80) e não entra na mensagem;</li>
+<li><code>contraponto.pt</code> é traduzido num endereço <code>IP</code> pelo <code>DNS</code> e vai no cabeçalho <code>Host</code>, obrigatório;</li>
+<li>o caminho e os parâmetros, <code>/artigos.php?categoria=Cultura</code>, vão na primeira linha, a seguir ao método.</li>
+</ul>
+<p>Os restantes cabeçalhos são acrescentados pelo próprio <em>browser</em>: o <code>Accept</code> indica os formatos que aceita, o <code>User-Agent</code> identifica o <em>browser</em> usado e o <code>Accept-Language</code> a língua preferida. Num <code>GET</code>, o corpo vai vazio.</p>
+</section>
+<section id="sec-07-get" class="level3" data-number="7.4.2">
+<h3 data-number="7.4.2" class="anchored" data-anchor-id="sec-07-get"><span class="header-section-number">7.4.2</span> O Método GET</h3>
 <p>O <code>GET</code> pede a obtenção de um recurso, sem que essa operação, por si só, altere nada no servidor: é o método usado sempre que se clica num <em>link</em>, como o que leva o leitor da Contraponto aos artigos de uma categoria:</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode numberSource html number-lines code-with-copy"><code class="sourceCode html"><span id="cb2-1"><a href="#cb2-1"></a><span class="dt">&lt;</span><span class="kw">a</span><span class="ot"> href</span><span class="op">=</span><span class="st">"contraponto.pt/artigos.php?categoria=Cultura"</span><span class="dt">&gt;</span>Cultura<span class="dt">&lt;/</span><span class="kw">a</span><span class="dt">&gt;</span></span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb4"><pre class="sourceCode numberSource html number-lines code-with-copy"><code class="sourceCode html"><span id="cb4-1"><a href="#cb4-1"></a><span class="dt">&lt;</span><span class="kw">a</span><span class="ot"> href</span><span class="op">=</span><span class="st">"contraponto.pt/artigos.php?categoria=Cultura"</span><span class="dt">&gt;</span>Cultura<span class="dt">&lt;/</span><span class="kw">a</span><span class="dt">&gt;</span></span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p>Pela mesma razão, o <code>GET</code> também pode ser usado num formulário, desde que o objetivo seja apenas obter um resultado, nunca alterar algo no servidor, como aconteceria se este mesmo filtro por categoria fosse feito através de um menu em vez de um <em>link</em> direto. É precisamente este pedido que a <a href="#sec-07-supervariaveis" class="quarto-xref"><span>Secção 7.5</span></a> retoma, do lado do servidor.</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -405,8 +424,8 @@ Nota
 </div>
 </div>
 </section>
-<section id="sec-07-post" class="level3" data-number="7.4.2">
-<h3 data-number="7.4.2" class="anchored" data-anchor-id="sec-07-post"><span class="header-section-number">7.4.2</span> O Método POST</h3>
+<section id="sec-07-post" class="level3" data-number="7.4.3">
+<h3 data-number="7.4.3" class="anchored" data-anchor-id="sec-07-post"><span class="header-section-number">7.4.3</span> O Método POST</h3>
 <p>O <code>POST</code> envia dados para o servidor, tipicamente para <strong>criar</strong> ou <strong>alterar</strong> um recurso: é o método usado, por exemplo, pelo formulário de comentário da Contraponto esboçado na <a href="cap03.html#sec-03-projeto" class="quarto-xref"><span>Secção 3.2</span></a>. Ao contrário do <code>GET</code>, os dados vão no corpo da mensagem, não na URL, e o pedido <strong>não é considerado inócuo</strong>: normalmente regista algo ou altera de alguma forma o estado do servidor. É também este pedido que a <a href="#sec-07-supervariaveis" class="quarto-xref"><span>Secção 7.5</span></a> retoma, mostrando como o PHP recebe os dados que o leitor submeteu.</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -422,16 +441,18 @@ Nota
 </div>
 </div>
 </section>
-<section id="sec-07-get-vs-post" class="level3" data-number="7.4.3">
-<h3 data-number="7.4.3" class="anchored" data-anchor-id="sec-07-get-vs-post"><span class="header-section-number">7.4.3</span> GET vs.&nbsp;POST</h3>
+<section id="sec-07-get-vs-post" class="level3" data-number="7.4.4">
+<h3 data-number="7.4.4" class="anchored" data-anchor-id="sec-07-get-vs-post"><span class="header-section-number">7.4.4</span> GET vs.&nbsp;POST</h3>
 <p>A escolha entre <code>GET</code> e <code>POST</code> num formulário tem consequências práticas concretas:</p>
 <ul>
 <li><strong>Desvantagem do <code>GET</code></strong>: os valores dos campos do formulário ficam visíveis na URL do <em>browser</em>. Por esta razão, <strong>o <code>GET</code> nunca deve ser usado se os dados do formulário forem sensíveis</strong>, como uma palavra-passe, e não devam ser partilhados ou ficar registados no histórico do <em>browser</em>;</li>
-<li><strong>Vantagem do <code>GET</code></strong>: precisamente por os parâmetros ficarem na URL, esta pode ser marcada como favorita ou partilhada, permitindo voltar aos mesmos resultados sempre que necessário, tal como o próprio <em>link</em> de categoria da Contraponto visto na <a href="#sec-07-get" class="quarto-xref"><span>Secção 7.4.1</span></a>; o <code>POST</code> não permite isto diretamente, porque os dados não ficam visíveis na URL.</li>
+<li><strong>Vantagem do <code>GET</code></strong>: precisamente por os parâmetros ficarem na URL, esta pode ser marcada como favorita ou partilhada, permitindo voltar aos mesmos resultados sempre que necessário, tal como o próprio <em>link</em> de categoria da Contraponto visto na <a href="#sec-07-get" class="quarto-xref"><span>Secção 7.4.2</span></a>; o <code>POST</code> não permite isto diretamente, porque os dados não ficam visíveis na URL;</li>
+<li><strong>Recarregar a página</strong>: com <code>GET</code>, o pedido repete-se sem consequências; com <code>POST</code>, a ação pode repetir-se (um comentário publicado duas vezes), pelo que o <em>browser</em> pede confirmação antes de repetir o pedido.</li>
 </ul>
+<p>Em resumo, um pedido que só consulta usa <code>GET</code>, e um pedido que altera algo no servidor usa <code>POST</code>.</p>
 </section>
-<section id="sec-07-recursos-virtuais" class="level3" data-number="7.4.4">
-<h3 data-number="7.4.4" class="anchored" data-anchor-id="sec-07-recursos-virtuais"><span class="header-section-number">7.4.4</span> Recursos Virtuais</h3>
+<section id="sec-07-recursos-virtuais" class="level3" data-number="7.4.5">
+<h3 data-number="7.4.5" class="anchored" data-anchor-id="sec-07-recursos-virtuais"><span class="header-section-number">7.4.5</span> Recursos Virtuais</h3>
 <p>Um <strong>recurso estático</strong> é um ficheiro que já existe no servidor e que este se limita a devolver tal como está, como o <code>index.html</code> de uma página simples.</p>
 <p>Nem todos os recursos acessíveis através da Web existem, como tal, num ficheiro no servidor. Muitos são criados, ou montados “na hora”, de acordo com o pedido específico do cliente, depois de o servidor recuperar os dados necessários de uma base de dados, tema da secção <a href="cap08.html#sec-08-dbms" class="quarto-xref"><span>Secção 8.1</span></a>. Um pedido a <code>artigos.php?id=5</code>, por exemplo, não corresponde a um ficheiro chamado literalmente assim; corresponde à execução do <em>script</em> <code>artigos.php</code>, que, com base no parâmetro <code>id</code>, gera dinamicamente o conteúdo a devolver.</p>
 </section>
@@ -440,50 +461,51 @@ Nota
 <h2 data-number="7.5" class="anchored" data-anchor-id="sec-07-supervariaveis"><span class="header-section-number">7.5</span> Supervariáveis</h2>
 <p>Falta uma peça para fechar o círculo: como é que o <em>script</em> <code>artigos.php</code> do exemplo anterior chega, de facto, ao valor <code>5</code> do parâmetro <code>id</code>? O PHP disponibiliza automaticamente, para isso, um conjunto de arrays predefinidos, conhecidos como supervariáveis (ou superglobais): variáveis automaticamente inicializadas pelo PHP, disponíveis em qualquer parte de um <em>script</em>, independentemente do contexto ou da função em que se esteja, sem necessidade de as declarar. <strong>É através delas que o código PHP tem acesso a tudo o que foi visto neste capítulo até aqui: os parâmetros de um pedido <code>GET</code>, os campos de um formulário <code>POST</code>, os <em>cookies</em>, a sessão</strong>. As mais usadas são:</p>
 <ul>
-<li><strong><code>$_GET</code></strong>: contém os dados enviados através da URL, exatamente o parâmetro <code>id</code> de <code>artigos.php?id=5</code>, ou os campos de um formulário submetido com <code>method="GET"</code>, como visto na <a href="#sec-07-get" class="quarto-xref"><span>Secção 7.4.1</span></a>;</li>
-<li><strong><code>$_POST</code></strong>: contém os dados enviados no corpo de um pedido <code>POST</code>, tipicamente por um formulário como o de comentário visto na <a href="#sec-07-post" class="quarto-xref"><span>Secção 7.4.2</span></a>;</li>
+<li><strong><code>$_GET</code></strong>: contém os dados enviados através da URL, exatamente o parâmetro <code>id</code> de <code>artigos.php?id=5</code>, ou os campos de um formulário submetido com <code>method="GET"</code>, como visto na <a href="#sec-07-get" class="quarto-xref"><span>Secção 7.4.2</span></a>;</li>
+<li><strong><code>$_POST</code></strong>: contém os dados enviados no corpo de um pedido <code>POST</code>, tipicamente por um formulário como o de comentário visto na <a href="#sec-07-post" class="quarto-xref"><span>Secção 7.4.3</span></a>;</li>
 <li><strong><code>$_REQUEST</code></strong>: combina os dados de <code>$_GET</code> e <code>$_POST</code> (e, consoante a configuração do PHP, dos <em>cookies</em> do pedido), útil quando não interessa saber por que método os dados chegaram;</li>
 <li><strong><code>$_SESSION</code></strong>: guarda informação de sessão do utilizador, tema aprofundado mais adiante neste capítulo, na <a href="#sec-07-sessoes" class="quarto-xref"><span>Secção 7.9.2</span></a>;</li>
 <li><strong><code>$_COOKIE</code></strong>: contém os <em>cookies</em> enviados pelo cliente ao servidor, tema aprofundado na <a href="#sec-07-cookies" class="quarto-xref"><span>Secção 7.9.1</span></a>;</li>
 <li><strong><code>$_SERVER</code></strong>: contém informação sobre o servidor e sobre o pedido atual, como o endereço do cliente, o método <code>HTTP</code> usado, ou o caminho do próprio <em>script</em>.</li>
 </ul>
 <p>No site da Contraponto, <code>$_GET</code> é exatamente o mecanismo que permite a um leitor filtrar os artigos por categoria, através de um endereço como <code>contraponto.pt/artigos.php?categoria=Cultura</code>, substituindo finalmente, por dados reais de um pedido, a variável fixa usada na <a href="cap04.html#sec-04-desafio" class="quarto-xref"><span>Secção 4.3</span></a>:</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode numberSource php number-lines code-with-copy"><code class="sourceCode php"><span id="cb3-1"><a href="#cb3-1"></a><span class="kw">&lt;?php</span></span>
-<span id="cb3-2"><a href="#cb3-2"></a><span class="co">// contraponto.pt/artigos.php?categoria=Cultura</span></span>
-<span id="cb3-3"><a href="#cb3-3"></a><span class="cf">if</span> (<span class="kw">isset</span>(<span class="va">$_GET</span>[<span class="st">"categoria"</span>])) {</span>
-<span id="cb3-4"><a href="#cb3-4"></a>    <span class="kw">echo</span> <span class="st">"A mostrar artigos da categoria: "</span> <span class="op">.</span> <span class="va">$_GET</span>[<span class="st">"categoria"</span>]<span class="ot">;</span></span>
-<span id="cb3-5"><a href="#cb3-5"></a>} <span class="cf">else</span> {</span>
-<span id="cb3-6"><a href="#cb3-6"></a>    <span class="kw">echo</span> <span class="st">"A mostrar todos os artigos."</span><span class="ot">;</span></span>
-<span id="cb3-7"><a href="#cb3-7"></a>}</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode numberSource php number-lines code-with-copy"><code class="sourceCode php"><span id="cb5-1"><a href="#cb5-1"></a><span class="kw">&lt;?php</span></span>
+<span id="cb5-2"><a href="#cb5-2"></a><span class="co">// contraponto.pt/artigos.php?categoria=Cultura</span></span>
+<span id="cb5-3"><a href="#cb5-3"></a><span class="cf">if</span> (<span class="kw">isset</span>(<span class="va">$_GET</span>[<span class="st">"categoria"</span>])) {</span>
+<span id="cb5-4"><a href="#cb5-4"></a>    <span class="kw">echo</span> <span class="st">"A mostrar artigos da categoria: "</span> <span class="op">.</span> <span class="va">$_GET</span>[<span class="st">"categoria"</span>]<span class="ot">;</span></span>
+<span id="cb5-5"><a href="#cb5-5"></a>} <span class="cf">else</span> {</span>
+<span id="cb5-6"><a href="#cb5-6"></a>    <span class="kw">echo</span> <span class="st">"A mostrar todos os artigos."</span><span class="ot">;</span></span>
+<span id="cb5-7"><a href="#cb5-7"></a>}</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p>O uso de <code>isset()</code> no exemplo anterior não é acidental: aceder diretamente a uma chave de <code>$_GET</code> ou <code>$_POST</code> que não exista gera um aviso em PHP, pelo que é boa prática verificar sempre se um determinado campo foi de facto enviado antes de o usar, já que nem todos os leitores chegam ao site através de um endereço com esse parâmetro.</p>
 <p>O <code>$_POST</code>, por sua vez, é o que recebe o formulário de comentário esboçado na <a href="cap03.html#sec-03-projeto" class="quarto-xref"><span>Secção 3.2</span></a>, quando um leitor o submete:</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode numberSource php number-lines code-with-copy"><code class="sourceCode php"><span id="cb4-1"><a href="#cb4-1"></a><span class="kw">&lt;?php</span></span>
-<span id="cb4-2"><a href="#cb4-2"></a><span class="cf">if</span> (<span class="va">$_SERVER</span>[<span class="st">"REQUEST_METHOD"</span>] <span class="op">===</span> <span class="st">"POST"</span>) {</span>
-<span id="cb4-3"><a href="#cb4-3"></a>    <span class="va">$nome_comentario</span> <span class="op">=</span> <span class="va">$_POST</span>[<span class="st">"nome"</span>]<span class="ot">;</span></span>
-<span id="cb4-4"><a href="#cb4-4"></a>    <span class="va">$texto_comentario</span> <span class="op">=</span> <span class="va">$_POST</span>[<span class="st">"texto"</span>]<span class="ot">;</span></span>
-<span id="cb4-5"><a href="#cb4-5"></a>    <span class="kw">echo</span> <span class="st">"Comentário de </span><span class="va">$nome_comentario</span><span class="st"> recebido: </span><span class="va">$texto_comentario</span><span class="st">"</span><span class="ot">;</span></span>
-<span id="cb4-6"><a href="#cb4-6"></a>}</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<p>Este código verifica o método do pedido, mas não garante que os campos existam. Tal como no <code>$_GET</code>, a forma mais segura é verificar com <code>isset()</code> se os campos foram enviados, o que dispensa a verificação do método:</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode numberSource php number-lines code-with-copy"><code class="sourceCode php"><span id="cb5-1"><a href="#cb5-1"></a><span class="kw">&lt;?php</span></span>
-<span id="cb5-2"><a href="#cb5-2"></a><span class="cf">if</span> (<span class="kw">isset</span>(<span class="va">$_POST</span>[<span class="st">"nome"</span>]<span class="ot">,</span> <span class="va">$_POST</span>[<span class="st">"texto"</span>])) {</span>
-<span id="cb5-3"><a href="#cb5-3"></a>    <span class="va">$nome_comentario</span> <span class="op">=</span> <span class="va">$_POST</span>[<span class="st">"nome"</span>]<span class="ot">;</span></span>
-<span id="cb5-4"><a href="#cb5-4"></a>    <span class="va">$texto_comentario</span> <span class="op">=</span> <span class="va">$_POST</span>[<span class="st">"texto"</span>]<span class="ot">;</span></span>
-<span id="cb5-5"><a href="#cb5-5"></a>    <span class="kw">echo</span> <span class="st">"Comentário de </span><span class="va">$nome_comentario</span><span class="st"> recebido: </span><span class="va">$texto_comentario</span><span class="st">"</span><span class="ot">;</span></span>
-<span id="cb5-6"><a href="#cb5-6"></a>}</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<p>A verificação do <code>$_SERVER["REQUEST_METHOD"]</code> continua útil quando o mesmo <em>script</em> serve a página com o formulário (um pedido <code>GET</code>) e processa os dados enviados (um pedido <code>POST</code>), porque permite distinguir os dois casos.</p>
-<p>Para juntar texto e variáveis, o PHP permite duas formas equivalentes. O exemplo de <code>$_GET</code> usou a <strong>concatenação</strong>, com o operador <code>.</code>; o de <code>$_POST</code> usou a <strong>interpolação</strong>, escrevendo as variáveis diretamente dentro de aspas duplas. O resultado é o mesmo, e o exemplo do formulário também pode ser escrito com concatenação:</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode numberSource php number-lines code-with-copy"><code class="sourceCode php"><span id="cb6-1"><a href="#cb6-1"></a><span class="kw">&lt;?php</span></span>
 <span id="cb6-2"><a href="#cb6-2"></a><span class="cf">if</span> (<span class="va">$_SERVER</span>[<span class="st">"REQUEST_METHOD"</span>] <span class="op">===</span> <span class="st">"POST"</span>) {</span>
 <span id="cb6-3"><a href="#cb6-3"></a>    <span class="va">$nome_comentario</span> <span class="op">=</span> <span class="va">$_POST</span>[<span class="st">"nome"</span>]<span class="ot">;</span></span>
 <span id="cb6-4"><a href="#cb6-4"></a>    <span class="va">$texto_comentario</span> <span class="op">=</span> <span class="va">$_POST</span>[<span class="st">"texto"</span>]<span class="ot">;</span></span>
-<span id="cb6-5"><a href="#cb6-5"></a>    <span class="kw">echo</span> <span class="st">"Comentário de "</span> <span class="op">.</span> <span class="va">$nome_comentario</span> <span class="op">.</span> <span class="st">" recebido: "</span> <span class="op">.</span> <span class="va">$texto_comentario</span><span class="ot">;</span></span>
+<span id="cb6-5"><a href="#cb6-5"></a>    <span class="kw">echo</span> <span class="st">"</span><span class="va">$nome_comentario</span><span class="st"> escreveu: </span><span class="va">$texto_comentario</span><span class="st">"</span><span class="ot">;</span></span>
 <span id="cb6-6"><a href="#cb6-6"></a>}</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Este código verifica o método do pedido, mas não garante que os campos existam. Tal como no <code>$_GET</code>, a forma mais segura é verificar com <code>isset()</code> se os campos foram enviados, o que dispensa a verificação do método:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode numberSource php number-lines code-with-copy"><code class="sourceCode php"><span id="cb7-1"><a href="#cb7-1"></a><span class="kw">&lt;?php</span></span>
+<span id="cb7-2"><a href="#cb7-2"></a><span class="cf">if</span> (<span class="kw">isset</span>(<span class="va">$_POST</span>[<span class="st">"nome"</span>]<span class="ot">,</span> <span class="va">$_POST</span>[<span class="st">"texto"</span>])) {</span>
+<span id="cb7-3"><a href="#cb7-3"></a>    <span class="va">$nome_comentario</span> <span class="op">=</span> <span class="va">$_POST</span>[<span class="st">"nome"</span>]<span class="ot">;</span></span>
+<span id="cb7-4"><a href="#cb7-4"></a>    <span class="va">$texto_comentario</span> <span class="op">=</span> <span class="va">$_POST</span>[<span class="st">"texto"</span>]<span class="ot">;</span></span>
+<span id="cb7-5"><a href="#cb7-5"></a>    <span class="kw">echo</span> <span class="st">"</span><span class="va">$nome_comentario</span><span class="st"> escreveu: </span><span class="va">$texto_comentario</span><span class="st">"</span><span class="ot">;</span></span>
+<span id="cb7-6"><a href="#cb7-6"></a>}</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>A verificação do <code>$_SERVER["REQUEST_METHOD"]</code> continua útil quando o mesmo <em>script</em> serve a página com o formulário (um pedido <code>GET</code>) e processa os dados enviados (um pedido <code>POST</code>), porque permite distinguir os dois casos.</p>
+<p>Para juntar texto e variáveis, o PHP permite duas formas equivalentes. O exemplo de <code>$_GET</code> usou a <strong>concatenação</strong>, com o operador <code>.</code>; o de <code>$_POST</code> usou a <strong>interpolação</strong>, escrevendo as variáveis diretamente dentro de aspas duplas. O resultado é o mesmo, e o exemplo do formulário também pode ser escrito com concatenação:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode numberSource php number-lines code-with-copy"><code class="sourceCode php"><span id="cb8-1"><a href="#cb8-1"></a><span class="kw">&lt;?php</span></span>
+<span id="cb8-2"><a href="#cb8-2"></a><span class="cf">if</span> (<span class="va">$_SERVER</span>[<span class="st">"REQUEST_METHOD"</span>] <span class="op">===</span> <span class="st">"POST"</span>) {</span>
+<span id="cb8-3"><a href="#cb8-3"></a>    <span class="va">$nome_comentario</span> <span class="op">=</span> <span class="va">$_POST</span>[<span class="st">"nome"</span>]<span class="ot">;</span></span>
+<span id="cb8-4"><a href="#cb8-4"></a>    <span class="va">$texto_comentario</span> <span class="op">=</span> <span class="va">$_POST</span>[<span class="st">"texto"</span>]<span class="ot">;</span></span>
+<span id="cb8-5"><a href="#cb8-5"></a>    <span class="kw">echo</span> <span class="va">$nome_comentario</span> <span class="op">.</span> <span class="st">" escreveu: "</span> <span class="op">.</span> <span class="va">$texto_comentario</span><span class="ot">;</span></span>
+<span id="cb8-6"><a href="#cb8-6"></a>}</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p>As supervariáveis são o ponto de ligação entre o <code>HTTP</code>, do lado da rede, e a lógica em PHP, do lado do servidor: a filtragem por categoria e o formulário de comentário só produzem efeito porque os seus dados chegam ao <em>script</em> PHP através de <code>$_GET</code> ou <code>$_POST</code>. O código completo desta demonstração, incluindo o formulário HTML usado para testar <code>$_GET</code> e <code>$_POST</code>, está disponível na <a href="apendiceB.html#sec-apB-condicionais-loops" class="quarto-xref"><span>Secção B.3</span></a>.</p>
 </section>
 <section id="sec-07-cabecalhos" class="level2" data-number="7.6">
 <h2 data-number="7.6" class="anchored" data-anchor-id="sec-07-cabecalhos"><span class="header-section-number">7.6</span> Cabeçalhos HTTP</h2>
 <p>Tanto o pedido como a resposta incluem <strong>cabeçalhos</strong>, pares de chave e valor com informação adicional sobre a mensagem, já presentes na estrutura genérica apresentada na <a href="#sec-07-mensagem-pedido" class="quarto-xref"><span>Secção 7.4</span></a>. O único cabeçalho obrigatório num pedido é o <code>Host</code>, que indica a que servidor o pedido se destina, essencial quando um mesmo endereço IP aloja vários domínios diferentes, como o próprio servidor da Contraponto.</p>
 <p>O cabeçalho <code>Content-Type</code> indica o tipo de conteúdo do corpo da mensagem. Num pedido <code>POST</code> com os dados de um formulário, por exemplo, tem o valor <code>application/x-www-form-urlencoded</code>; numa resposta, o valor <code>text/html</code> informa o <em>browser</em> de que o corpo é uma página HTML. Só faz sentido quando a mensagem tem corpo, pelo que um pedido <code>GET</code> normalmente não o inclui.</p>
+<p>No PHP, os cabeçalhos do pedido chegam através de <code>$_SERVER</code>: o <code>Host</code>, por exemplo, está em <code>$_SERVER["HTTP_HOST"]</code>, com o valor <code>"contraponto.pt"</code>.</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -501,10 +523,10 @@ Nota
 <section id="sec-07-resposta" class="level2" data-number="7.7">
 <h2 data-number="7.7" class="anchored" data-anchor-id="sec-07-resposta"><span class="header-section-number">7.7</span> A Resposta do Servidor</h2>
 <p>A resposta do servidor segue uma estrutura semelhante à do pedido, mas começa por uma linha de estado, em vez de um método e um URL:</p>
-<div class="sourceCode" id="cb7"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1"></a><span class="ex">[versão]</span> [código de estado] [frase de razão]</span>
-<span id="cb7-2"><a href="#cb7-2"></a><span class="ex">[cabeçalhos]</span></span>
-<span id="cb7-3"><a href="#cb7-3"></a></span>
-<span id="cb7-4"><a href="#cb7-4"></a><span class="ex">[corpo]</span></span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb9"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1"></a><span class="ex">[versão]</span> [código de estado] [frase de razão]</span>
+<span id="cb9-2"><a href="#cb9-2"></a><span class="ex">[cabeçalhos]</span></span>
+<span id="cb9-3"><a href="#cb9-3"></a></span>
+<span id="cb9-4"><a href="#cb9-4"></a><span class="ex">[corpo]</span></span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p>O código de estado é um número que resume o resultado do pedido, agrupado em cinco categorias:</p>
 <ul>
 <li><strong>1xx</strong>: informativo, usado raramente diretamente por quem programa aplicações web;</li>
@@ -601,11 +623,20 @@ Nota
 <section id="sec-07-cookies" class="level3" data-number="7.9.1">
 <h3 data-number="7.9.1" class="anchored" data-anchor-id="sec-07-cookies"><span class="header-section-number">7.9.1</span> Cookies</h3>
 <p>Um <em>cookie</em> é um pequeno pedaço de informação que o servidor pede ao <em>browser</em> para guardar, inserido num cabeçalho da resposta <code>HTTP</code>, e que o <em>browser</em> passa a incluir automaticamente em todos os pedidos seguintes a esse mesmo servidor, permitindo a este reconhecer o cliente:</p>
-<div class="sourceCode" id="cb8"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1"></a><span class="ex">HTTP/1.1</span> 200 OK</span>
-<span id="cb8-2"><a href="#cb8-2"></a><span class="ex">Set-Cookie:</span> sessao=00b38b9a6f949a8df5476999c876789e<span class="kw">;</span> <span class="va">Path</span><span class="op">=</span>/</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<p>Em PHP, um <em>cookie</em> cria-se com a função <code>setcookie()</code>:</p>
-<div class="sourceCode" id="cb9"><pre class="sourceCode numberSource php number-lines code-with-copy"><code class="sourceCode php"><span id="cb9-1"><a href="#cb9-1"></a><span class="kw">&lt;?php</span></span>
-<span id="cb9-2"><a href="#cb9-2"></a><span class="fu">setcookie</span>(<span class="st">"utilizador"</span><span class="ot">,</span> <span class="st">"joao"</span><span class="ot">,</span> <span class="fu">time</span>() <span class="op">+</span> <span class="dv">3600</span>)<span class="ot">;</span></span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb10"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1"></a><span class="ex">HTTP/1.1</span> 200 OK</span>
+<span id="cb10-2"><a href="#cb10-2"></a><span class="ex">Set-Cookie:</span> utilizador=joao</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>No pedido seguinte, o <em>browser</em> devolve-o ao servidor, no cabeçalho <code>Cookie</code>:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1"></a><span class="ex">GET</span> /artigos.php HTTP/1.1</span>
+<span id="cb11-2"><a href="#cb11-2"></a><span class="ex">Host:</span> contraponto.pt</span>
+<span id="cb11-3"><a href="#cb11-3"></a><span class="ex">Cookie:</span> utilizador=joao</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Em PHP, um <em>cookie</em> cria-se com a função <code>setcookie()</code>, aqui com a validade de uma hora (3600 segundos):</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode numberSource php number-lines code-with-copy"><code class="sourceCode php"><span id="cb12-1"><a href="#cb12-1"></a><span class="kw">&lt;?php</span></span>
+<span id="cb12-2"><a href="#cb12-2"></a><span class="fu">setcookie</span>(<span class="st">"utilizador"</span><span class="ot">,</span> <span class="st">"joao"</span><span class="ot">,</span> <span class="fu">time</span>() <span class="op">+</span> <span class="dv">3600</span>)<span class="ot">;</span></span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Nos pedidos seguintes, o seu valor lê-se através de <code>$_COOKIE</code>:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode numberSource php number-lines code-with-copy"><code class="sourceCode php"><span id="cb13-1"><a href="#cb13-1"></a><span class="kw">&lt;?php</span></span>
+<span id="cb13-2"><a href="#cb13-2"></a><span class="cf">if</span> (<span class="kw">isset</span>(<span class="va">$_COOKIE</span>[<span class="st">"utilizador"</span>])) {</span>
+<span id="cb13-3"><a href="#cb13-3"></a>    <span class="kw">echo</span> <span class="va">$_COOKIE</span>[<span class="st">"utilizador"</span>]<span class="ot">;</span>  <span class="co">// joao</span></span>
+<span id="cb13-4"><a href="#cb13-4"></a>}</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p>Um <em>cookie</em>, por si só, não constitui autenticação: apenas permite reconhecer que um pedido vem do mesmo <em>browser</em> que o recebeu anteriormente.</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -624,13 +655,13 @@ Nota
 <section id="sec-07-sessoes" class="level3" data-number="7.9.2">
 <h3 data-number="7.9.2" class="anchored" data-anchor-id="sec-07-sessoes"><span class="header-section-number">7.9.2</span> Sessões</h3>
 <p>As sessões vão mais longe do que os <em>cookies</em> simples: em vez de guardar os dados propriamente ditos no cliente, visíveis e alteráveis por quem tiver acesso ao <em>browser</em>, o servidor guarda os dados localmente, associados a um identificador único, e envia apenas esse identificador ao cliente, tipicamente através de um <em>cookie</em>. Em PHP, uma sessão inicia-se com <code>session_start()</code>, chamado no início de todas as páginas que a usem, e os seus dados ficam disponíveis através da supervariável <code>$_SESSION</code>:</p>
-<div class="sourceCode" id="cb10"><pre class="sourceCode numberSource php number-lines code-with-copy"><code class="sourceCode php"><span id="cb10-1"><a href="#cb10-1"></a><span class="kw">&lt;?php</span></span>
-<span id="cb10-2"><a href="#cb10-2"></a><span class="fu">session_start</span>()<span class="ot">;</span></span>
-<span id="cb10-3"><a href="#cb10-3"></a><span class="va">$_SESSION</span>[<span class="st">"utilizador"</span>] <span class="op">=</span> <span class="st">"joao"</span><span class="ot">;</span></span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="sourceCode" id="cb11"><pre class="sourceCode numberSource php number-lines code-with-copy"><code class="sourceCode php"><span id="cb11-1"><a href="#cb11-1"></a><span class="kw">&lt;?php</span></span>
-<span id="cb11-2"><a href="#cb11-2"></a><span class="co">// Noutra página, também com session_start() no início:</span></span>
-<span id="cb11-3"><a href="#cb11-3"></a><span class="fu">session_start</span>()<span class="ot">;</span></span>
-<span id="cb11-4"><a href="#cb11-4"></a><span class="kw">echo</span> <span class="st">"Bem-vindo, "</span> <span class="op">.</span> <span class="va">$_SESSION</span>[<span class="st">"utilizador"</span>]<span class="ot">;</span></span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb14"><pre class="sourceCode numberSource php number-lines code-with-copy"><code class="sourceCode php"><span id="cb14-1"><a href="#cb14-1"></a><span class="kw">&lt;?php</span></span>
+<span id="cb14-2"><a href="#cb14-2"></a><span class="fu">session_start</span>()<span class="ot">;</span></span>
+<span id="cb14-3"><a href="#cb14-3"></a><span class="va">$_SESSION</span>[<span class="st">"utilizador"</span>] <span class="op">=</span> <span class="st">"joao"</span><span class="ot">;</span></span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb15"><pre class="sourceCode numberSource php number-lines code-with-copy"><code class="sourceCode php"><span id="cb15-1"><a href="#cb15-1"></a><span class="kw">&lt;?php</span></span>
+<span id="cb15-2"><a href="#cb15-2"></a><span class="co">// Noutra página, também com session_start() no início:</span></span>
+<span id="cb15-3"><a href="#cb15-3"></a><span class="fu">session_start</span>()<span class="ot">;</span></span>
+<span id="cb15-4"><a href="#cb15-4"></a><span class="kw">echo</span> <span class="st">"Bem-vindo, "</span> <span class="op">.</span> <span class="va">$_SESSION</span>[<span class="st">"utilizador"</span>]<span class="ot">;</span></span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p>A <a href="#tbl-07-cookies-sessoes" class="quarto-xref">Tabela&nbsp;<span>7.2</span></a> compara as duas soluções.</p>
 <div id="tbl-07-cookies-sessoes" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
@@ -640,9 +671,9 @@ Tabela&nbsp;7.2: Comparação entre <em>cookies</em> e sessões.
 <div aria-describedby="tbl-07-cookies-sessoes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
-<col style="width: 17%">
-<col style="width: 35%">
-<col style="width: 47%">
+<col style="width: 23%">
+<col style="width: 34%">
+<col style="width: 41%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -658,14 +689,29 @@ Tabela&nbsp;7.2: Comparação entre <em>cookies</em> e sessões.
 <td>No servidor</td>
 </tr>
 <tr class="even">
+<td>O que o <em>browser</em> guarda</td>
+<td>Os próprios dados (<code>utilizador=joao</code>)</td>
+<td>Só um identificador (<code>PHPSESSID=...</code>)</td>
+</tr>
+<tr class="odd">
 <td>Duração</td>
 <td>Configurável através de <code>Expires</code></td>
 <td>Até fechar o <em>browser</em> ou expirar (<em>timeout</em>)</td>
+</tr>
+<tr class="even">
+<td>Quem os pode alterar</td>
+<td>O utilizador, no seu <em>browser</em></td>
+<td>Só o servidor</td>
 </tr>
 <tr class="odd">
 <td>Segurança</td>
 <td>Expostos no cliente</td>
 <td>Dados sensíveis ficam no servidor</td>
+</tr>
+<tr class="even">
+<td>Em PHP</td>
+<td><code>$_COOKIE</code></td>
+<td><code>$_SESSION</code></td>
 </tr>
 </tbody>
 </table>

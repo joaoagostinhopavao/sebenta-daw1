@@ -26,10 +26,10 @@ Rita Ferreira has run Contraponto, a cultural print magazine, for over ten years
 
 Before writing the first line of code, Tiago proposes a simple sketch to Rita of the data the site will need to store:
 
-- **Article**: each published piece of content (title, summary, text, author, category, publication date);
-- **Author**: who writes the magazine's articles;
-- **Category**: the topic of each article, for example Culture, Technology or Music;
-- **Comment**: what readers write about an article.
+- **Article**: each published piece of content (title, summary, text, author, category, publication date and views, the number of reads);
+- **Author**: who writes the magazine's articles (name, biography, photograph and the views of each of their articles);
+- **Category**: the topic of each article, for example Culture, Technology or Music (name and description);
+- **Comment**: what readers write about an article (text, date, related article and reader).
 
 This sketch is not yet a database, only a map of the problem: the implementation, chapter by chapter, starts with the simplest parts, and only adds new complexity as Tiago learns new tools of the language, from the arrays seen in @sec-03-arrays-en to the database tables from @sec-08-dbms-en onward.
 
@@ -225,11 +225,11 @@ The simplest type of array is the indexed (or numeric) array, in which each valu
 
 ```php
 <?php
-$titulos = array(
+$titulos = [
     "Entrevista: o futuro do jornalismo local",
     "Crítica: a nova exposição do museu",
     "Como nasceu a Contraponto"
-);
+];
 
 echo $titulos[0];  // Entrevista: o futuro do jornalismo local
 echo $titulos[1];  // Crítica: a nova exposição do museu
@@ -241,7 +241,7 @@ echo count($titulos);                        // 4, the number of elements in the
 
 Two of Tiago's questions are already solved with very little code: publishing a new article is a single statement, `$titulos[] = "Roteiro cultural de outubro"`, with no need to declare any further variable; and knowing how many articles are published is just `count($titulos)`, the number of elements in the array, which stays correct no matter how many articles are published or removed.
 
-From PHP 5.4 onward, `array("...", "...")` can also be written with the shorthand syntax `["...", "..."]`, today the most common way to find it in recent PHP code.
+The shorthand syntax `["...", "..."]`, available since PHP 5.4, is today the most common form in recent PHP code; writing `array("...", "...")` is equivalent.
 
 Tiago's third question is still unanswered: what is the list of articles, in alphabetical order? Besides `count()`, PHP provides several other functions for working with the content of an indexed array, without having to loop through its elements manually:
 
@@ -271,11 +271,11 @@ An indexed array handles a simple list of titles well, but the Contraponto site 
 
 ```php
 <?php
-$artigo = array(
+$artigo = [
     "titulo"    => "Entrevista: o futuro do jornalismo local",
     "autor"     => "Rita Ferreira",
     "categoria" => "Tecnologia"
-);
+];
 
 echo $artigo["titulo"];   // Entrevista: o futuro do jornalismo local
 echo $artigo["autor"];    // Rita Ferreira
@@ -292,33 +292,33 @@ A multidimensional array is an array whose values are themselves other arrays, w
 
 ```php
 <?php
-$revistas_concorrentes = array(
-    "generalistas" => array("Visão", "Sábado", "Expresso"),
-    "culturais"    => array("Ler", "Blimunda", "Time Out")
-);
+$revistas = [
+    "generalistas" => ["Visão", "Sábado", "Expresso"],
+    "culturais"    => ["Ler", "Blimunda", "Time Out"]
+];
 
-echo $revistas_concorrentes["generalistas"][0];  // Visão
-echo $revistas_concorrentes["culturais"][1];     // Blimunda
+echo $revistas["generalistas"][0];  // Visão
+echo $revistas["culturais"][1];     // Blimunda
 
 // An array of records, each one in turn an associative array:
 // exactly the "Article" sketch Tiago proposed in @sec-03-project-en
-$artigos = array(
-    array(
+$artigos = [
+    [
         "titulo"    => "Entrevista: o futuro do jornalismo local",
         "autor"     => "Rita Ferreira",
         "categoria" => "Tecnologia"
-    ),
-    array(
+    ],
+    [
         "titulo"    => "Crítica: a nova exposição do museu",
         "autor"     => "Marco Antunes",
         "categoria" => "Cultura"
-    ),
-    array(
+    ],
+    [
         "titulo"    => "Como nasceu a Contraponto",
         "autor"     => "Rita Ferreira",
         "categoria" => "Cultura"
-    )
-);
+    ]
+];
 
 echo $artigos[0]["titulo"];  // Entrevista: o futuro do jornalismo local
 echo $artigos[2]["autor"];   // Rita Ferreira
@@ -356,7 +356,7 @@ if ($media >= 500) {                        # <4>
 3. Divides the sum by the number of articles, obtaining the average: 3090 / 4 = 772.5.
 4. Compares the average with the magazine's reference value, deciding the final result.
 
-Note that `array_sum()` returns a `float` whenever the division is not exact, even when all the added-up views are integers, which is consistent with the dynamic-typing behaviour seen in @sec-03-types-en: PHP automatically picks the most suitable type for the result of each operation.
+Note that `array_sum()` returns an integer here, because all the views are integers. It is the division that yields a `float` when the result is not exact: `3090 / 4` gives 772.5, but `3000 / 4` would give the integer 750. This is the dynamic typing seen in @sec-03-types-en: PHP automatically picks the most suitable type for the result of each operation.
 
 The complete code from the in-class demonstration on variables and arrays, ready to copy, is available in @sec-apB-variables-en.
 

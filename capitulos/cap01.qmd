@@ -139,7 +139,7 @@ Para facilitar o acesso a bases de dados a partir de código orientado a
 objetos, usam-se com frequência ferramentas de mapeamento
 objeto-relacional (ORM), como o Eloquent (o ORM nativo do Laravel), o
 Prisma, o Drizzle ou o TypeORM em JavaScript/TypeScript, o Mongoose para
-MongoDB, ou o SQLAlchemy em Python. O Prisma é o mais usado em número de
+MongoDB, o SQLAlchemy em Python ou o Hibernate em Java. O Prisma é o mais usado em número de
 projetos, mas o Drizzle tem crescido com destaque entre projetos que
 privilegiam um controlo mais direto sobre o SQL gerado
 [@bytebase_drizzle_vs_prisma_2026].

@@ -33,8 +33,9 @@ It is worth following, step by step, what happens between the moment a Contrapon
 1. The *browser* extracts the server name (*hostname*) from the URL, including the port number, if given, and queries `DNS` to obtain its `IP` address;
 2. The *browser* then opens a `TCP` *socket*, specifying the destination `IP` and the port to use (by default, port 80 for a typical web page);
 3. It writes an **`HTTP` request message** and sends it through that `TCP` *socket*; if no web page name is explicitly given in the URL, the server assumes `index.html` by default (if this does not exist, it looks for other default pages, such as `index.php`, `default.html`, etc.);
-4. The `TCP` layer **accepts the message** and guarantees its reliable delivery to the server, as described in @sec-06-tcp-en;
-5. The server responds, sending a **response message** that travels back along the same protocol stack, until it reaches the *browser* again, which interprets it and presents the page to the user.
+4. The `TCP` layer **accepts the message**, adds a header with the ports and guarantees its reliable delivery to the server, as described in @sec-06-tcp-en;
+5. The network layer adds a header with the source and destination `IP` addresses, and the link layer a header with the `MAC` addresses; the network card then sends the signals;
+6. The server responds, sending a **response message** that travels back along the same protocol stack, until it reaches the *browser* again, which interprets it and presents the page to the user.
 
 ## The Request Message {#sec-07-request-message-en}
 
@@ -47,7 +48,32 @@ A complete `HTTP` request message has the following general structure:
 [body]
 ```
 
-The method indicates the client's intent. The most used in web development are `GET` and `POST`.
+The method indicates the client's intent: `GET` obtains a resource, `POST` sends data, `PUT` replaces a resource and `DELETE` removes it. The most used in web pages are `GET` and `POST`.
+
+### From the URL to the Request {#sec-07-url-request-en}
+
+The *browser* builds the message from the URL. For this address:
+
+```
+http://contraponto.pt/artigos.php?categoria=Cultura
+```
+
+the request sent is:
+
+```bash
+GET /artigos.php?categoria=Cultura HTTP/1.1
+Host: contraponto.pt
+Accept: text/html
+User-Agent: Mozilla/5.0
+```
+
+Each part of the URL has its destination:
+
+- `http://` determines the *socket* port (80) and does not go into the message;
+- `contraponto.pt` is translated into an `IP` address by `DNS` and goes in the `Host` header, which is required;
+- the path and the parameters, `/artigos.php?categoria=Cultura`, go in the first line, after the method.
+
+The remaining headers are added by the *browser* itself: `Accept` states the formats it accepts, `User-Agent` identifies the *browser* used and `Accept-Language` the preferred language. In a `GET`, the body is empty.
 
 ### The GET Method {#sec-07-get-en}
 
@@ -76,7 +102,10 @@ The complete structure of an HTML form and the corresponding `POST` message is d
 The choice between `GET` and `POST` in a form has concrete practical consequences:
 
 - **Disadvantage of `GET`**: the values of the form fields become visible in the *browser*'s URL. For this reason, **`GET` should never be used if the form data is sensitive**, such as a password, and should not be shared or recorded in the *browser*'s history;
-- **Advantage of `GET`**: precisely because the parameters stay in the URL, it can be bookmarked or shared, allowing the same results to be revisited whenever needed, just like Contraponto's own category *link* seen in @sec-07-get-en; `POST` does not allow this directly, because the data is not visible in the URL.
+- **Advantage of `GET`**: precisely because the parameters stay in the URL, it can be bookmarked or shared, allowing the same results to be revisited whenever needed, just like Contraponto's own category *link* seen in @sec-07-get-en; `POST` does not allow this directly, because the data is not visible in the URL;
+- **Reloading the page**: with `GET`, the request is repeated with no consequences; with `POST`, the action may be repeated (a comment published twice), so the *browser* asks for confirmation before repeating the request.
+
+In short, a request that only reads uses `GET`, and a request that changes something on the server uses `POST`.
 
 ### Virtual Resources {#sec-07-virtual-resources-en}
 
@@ -116,7 +145,7 @@ The use of `isset()` in the previous example is not accidental: directly accessi
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $nome_comentario = $_POST["nome"];
     $texto_comentario = $_POST["texto"];
-    echo "Comentário de $nome_comentario recebido: $texto_comentario";
+    echo "$nome_comentario escreveu: $texto_comentario";
 }
 ```
 
@@ -127,7 +156,7 @@ This code checks the request method, but does not guarantee that the fields exis
 if (isset($_POST["nome"], $_POST["texto"])) {
     $nome_comentario = $_POST["nome"];
     $texto_comentario = $_POST["texto"];
-    echo "Comentário de $nome_comentario recebido: $texto_comentario";
+    echo "$nome_comentario escreveu: $texto_comentario";
 }
 ```
 
@@ -140,7 +169,7 @@ To join text and variables, PHP offers two equivalent ways. The `$_GET` example 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $nome_comentario = $_POST["nome"];
     $texto_comentario = $_POST["texto"];
-    echo "Comentário de " . $nome_comentario . " recebido: " . $texto_comentario;
+    echo $nome_comentario . " escreveu: " . $texto_comentario;
 }
 ```
 
@@ -151,6 +180,8 @@ Superglobals are the connecting point between `HTTP`, on the network side, and t
 Both the request and the response include **headers**, key-value pairs with additional information about the message, already present in the general structure shown in @sec-07-request-message-en. The only required header in a request is `Host`, which indicates which server the request is meant for, essential when a single IP address hosts several different domains, as with Contraponto's own server.
 
 The `Content-Type` header indicates the type of content in the body of the message. In a `POST` request carrying form data, for example, it has the value `application/x-www-form-urlencoded`; in a response, the value `text/html` tells the *browser* that the body is an HTML page. It only makes sense when the message has a body, so a `GET` request normally does not include it.
+
+In PHP, the request headers arrive through `$_SERVER`: `Host`, for example, is in `$_SERVER["HTTP_HOST"]`, with the value `"contraponto.pt"`.
 
 ::: {.callout-note}
 Other common headers, such as `Accept`, are described in @sec-apE-headers-en.
@@ -213,15 +244,33 @@ A *cookie* is a small piece of information the server asks the *browser* to stor
 
 ```bash
 HTTP/1.1 200 OK
-Set-Cookie: sessao=00b38b9a6f949a8df5476999c876789e; Path=/
+Set-Cookie: utilizador=joao
 ```
 
-In PHP, a *cookie* is created with the `setcookie()` function:
+In the next request, the *browser* sends it back to the server, in the `Cookie` header:
+
+```bash
+GET /artigos.php HTTP/1.1
+Host: contraponto.pt
+Cookie: utilizador=joao
+```
+
+In PHP, a *cookie* is created with the `setcookie()` function, here valid for one hour (3600 seconds):
 
 ```php
 <?php
 setcookie("utilizador", "joao", time() + 3600);
 ```
+
+In subsequent requests, its value is read through `$_COOKIE`:
+
+```php
+<?php
+if (isset($_COOKIE["utilizador"])) {
+    echo $_COOKIE["utilizador"];  // joao
+}
+```
+
 A *cookie*, by itself, does not amount to authentication: it only allows recognising that a request comes from the same *browser* that received it previously.
 
 ::: {.callout-note}
@@ -247,11 +296,14 @@ echo "Bem-vindo, " . $_SESSION["utilizador"];
 
 @tbl-07-cookies-sessions-en compares the two solutions.
 
-| Aspect      | *Cookies*                      | Sessions                                 |
-|-------------|--------------------------------|------------------------------------------|
-| Data stored | In the client's *browser*      | On the server                            |
-| Duration    | Configurable through `Expires` | Until the *browser* is closed or timeout |
-| Security    | Exposed on the client          | Sensitive data stays on the server       |
+| Aspect                    | *Cookies*                            | Sessions                                 |
+|---------------------------|--------------------------------------|------------------------------------------|
+| Data stored               | In the client's *browser*            | On the server                            |
+| What the *browser* keeps  | The data itself (`utilizador=joao`)  | Only an identifier (`PHPSESSID=...`)     |
+| Duration                  | Configurable through `Expires`       | Until the *browser* is closed or timeout |
+| Who can change them       | The user, in their *browser*         | Only the server                          |
+| Security                  | Exposed on the client                | Sensitive data stays on the server       |
+| In PHP                    | `$_COOKIE`                           | `$_SESSION`                              |
 
 : Comparison between *cookies* and sessions. {#tbl-07-cookies-sessions-en}
 

@@ -346,7 +346,7 @@ div.csl-indent {
 <p>A <a href="cap07.html#sec-07-mensagem-pedido" class="quarto-xref"><span>Secção 7.4</span></a> apresenta a estrutura genérica de uma mensagem <code>HTTP</code>. Vale a pena ver, em detalhe, o que cada uma das suas partes contém no caso concreto de um pedido <code>GET</code> ou <code>POST</code>.</p>
 <section id="sec-apE-get" class="level3" data-number="E.2.1">
 <h3 data-number="E.2.1" class="anchored" data-anchor-id="sec-apE-get"><span class="header-section-number">E.2.1</span> O Pedido GET</h3>
-<p>O <em>link</em> para os artigos de uma categoria da Contraponto, visto na <a href="cap07.html#sec-07-get" class="quarto-xref"><span>Secção 7.4.1</span></a>,</p>
+<p>O <em>link</em> para os artigos de uma categoria da Contraponto, visto na <a href="cap07.html#sec-07-get" class="quarto-xref"><span>Secção 7.4.2</span></a>,</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode numberSource html number-lines code-with-copy"><code class="sourceCode html"><span id="cb1-1"><a href="#cb1-1"></a><span class="dt">&lt;</span><span class="kw">a</span><span class="ot"> href</span><span class="op">=</span><span class="st">"contraponto.pt/artigos.php?categoria=Cultura"</span><span class="dt">&gt;</span>Cultura<span class="dt">&lt;/</span><span class="kw">a</span><span class="dt">&gt;</span></span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p>ao ser clicado, resulta na seguinte mensagem <code>GET</code>:</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1"></a><span class="ex">GET</span> /artigos.php<span class="pp">?</span>categoria=Cultura HTTP/1.1</span>
@@ -366,7 +366,7 @@ div.csl-indent {
 </section>
 <section id="sec-apE-post" class="level3" data-number="E.2.2">
 <h3 data-number="E.2.2" class="anchored" data-anchor-id="sec-apE-post"><span class="header-section-number">E.2.2</span> O Pedido POST</h3>
-<p>O formulário de comentário da Contraponto, referido na <a href="cap07.html#sec-07-post" class="quarto-xref"><span>Secção 7.4.2</span></a>, tem tipicamente esta forma:</p>
+<p>O formulário de comentário da Contraponto, referido na <a href="cap07.html#sec-07-post" class="quarto-xref"><span>Secção 7.4.3</span></a>, tem tipicamente esta forma:</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode numberSource html number-lines code-with-copy"><code class="sourceCode html"><span id="cb5-1"><a href="#cb5-1"></a><span class="dt">&lt;</span><span class="kw">form</span><span class="ot"> action</span><span class="op">=</span><span class="st">"/comentar.php"</span><span class="ot"> method</span><span class="op">=</span><span class="st">"POST"</span><span class="dt">&gt;</span></span>
 <span id="cb5-2"><a href="#cb5-2"></a>    <span class="dt">&lt;</span><span class="kw">label</span><span class="ot"> for</span><span class="op">=</span><span class="st">"nome"</span><span class="dt">&gt;</span>Nome<span class="dt">&lt;/</span><span class="kw">label</span><span class="dt">&gt;</span></span>
 <span id="cb5-3"><a href="#cb5-3"></a>    <span class="dt">&lt;</span><span class="kw">input</span><span class="ot"> id</span><span class="op">=</span><span class="st">"nome"</span><span class="ot"> name</span><span class="op">=</span><span class="st">"nome"</span><span class="ot"> type</span><span class="op">=</span><span class="st">"text"</span><span class="ot"> </span><span class="dt">/&gt;</span></span>

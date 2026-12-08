@@ -165,11 +165,13 @@ ocorre quando um texto escrito por um utilizador, com código malicioso
 inserido, é mostrado a outros utilizadores sem tratamento: o *browser*
 interpreta esse código e executa-o. O código do atacante corre assim
 dentro de outro site, o que foi atacado. Considere-se a página de
-comentários de um artigo, que mostra o texto submetido diretamente:
+comentários de um artigo, que mostra diretamente o texto de cada
+comentário guardado na base de dados (`$linha`, como no `while` da
+@sec-08-crud-sql):
 
 ```php
 <?php
-echo "<p>" . $_POST["comentario"] . "</p>";
+echo "<p>" . $linha["texto"] . "</p>";
 ```
 
 Um comentário normal, como `Muito bom!`, aparece tal como foi escrito.
@@ -204,7 +206,7 @@ inofensivas, e o *browser* mostra o texto em vez de o executar:
 
 ```php
 <?php
-echo "<p>" . htmlspecialchars($_POST["comentario"]) . "</p>";
+echo "<p>" . htmlspecialchars($linha["texto"]) . "</p>";
 ```
 
 Por exemplo, o texto `<script>alert(1)</script>` é enviado ao *browser*

@@ -242,7 +242,9 @@ para desenvolver localmente, numa máquina virtual ou num contentor, são
 também as mais comuns para pôr uma aplicação web em produção num
 servidor real, o que faz da escolha do ambiente de desenvolvimento uma
 decisão com impacto direto na forma como a aplicação será depois
-publicada.
+publicada. Entre o desenvolvimento e a produção, o mesmo ambiente
+virtualizado pode ainda ser usado para correr testes automáticos em
+servidores de integração contínua.
 
 ### O Ambiente de Trabalho desta UC {#sec-02-ambiente-uc}
 

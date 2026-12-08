@@ -109,7 +109,7 @@ In `Docker`, three concepts are essential:
 - **container**: an image in execution; several identical containers can be started from the same image, just as several cakes can be made from the same recipe;
 - **Docker Compose**: a file describing several containers that work together, for example the web server and the database, started with a single command.
 
-This distinction is not merely academic: the same two approaches used to develop locally, in a virtual machine or in a container, are also the most common ways to put a web application into production on a real server, which makes the choice of development environment a decision with a direct impact on how the application will later be published.
+This distinction is not merely academic: the same two approaches used to develop locally, in a virtual machine or in a container, are also the most common ways to put a web application into production on a real server, which makes the choice of development environment a decision with a direct impact on how the application will later be published. Between development and production, the same virtualised environment can also be used to run automated tests on continuous integration servers.
 
 ### This Course's Working Environment {#sec-02-course-environment-en}
 

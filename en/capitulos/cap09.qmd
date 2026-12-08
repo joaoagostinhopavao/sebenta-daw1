@@ -112,11 +112,11 @@ Nobody is called `' OR '1'='1' -- `, so the *login* fails. One problem remains t
 
 ### XSS (Cross-Site Scripting) {#sec-09-xss-en}
 
-XSS (*Cross-Site Scripting*, in which the letter "X" stands for "*Cross*") occurs when a text written by a user, with malicious code inserted in it, is shown to other users without being handled: the *browser* interprets that code and executes it. The attacker's code thus runs inside another site, the one under attack. Consider the comments page of an article, which displays the submitted text directly:
+XSS (*Cross-Site Scripting*, in which the letter "X" stands for "*Cross*") occurs when a text written by a user, with malicious code inserted in it, is shown to other users without being handled: the *browser* interprets that code and executes it. The attacker's code thus runs inside another site, the one under attack. Consider the comments page of an article, which directly displays the text of each comment stored in the database (`$linha`, as in the `while` of @sec-08-crud-sql-en):
 
 ```php
 <?php
-echo "<p>" . $_POST["comentario"] . "</p>";
+echo "<p>" . $linha["texto"] . "</p>";
 ```
 
 A normal comment, such as `Muito bom!`, appears as it was written. A comment with `<b>Muito bom!</b>` appears in bold, because the *browser* interprets the tag. And a comment with a `<script>` shows nothing, but the code runs. The code inserted in the text has become part of the page, and the *browser* cannot tell the site's code from the code inserted by the visitor.
@@ -135,7 +135,7 @@ The defence is to always escape the text coming from users before displaying it 
 
 ```php
 <?php
-echo "<p>" . htmlspecialchars($_POST["comentario"]) . "</p>";
+echo "<p>" . htmlspecialchars($linha["texto"]) . "</p>";
 ```
 
 For example, the text `<script>alert(1)</script>` is sent to the *browser*
